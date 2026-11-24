@@ -70,6 +70,11 @@ public class BlueSoloFarAuto extends ChipBase {
     }
 
     @Override
+    protected boolean isAuto() {
+        return true;
+    }
+
+    @Override
     protected AllianceColor initialAllianceColor() {
         return AllianceColor.BLUE;
     }

@@ -27,6 +27,11 @@ public class SimpleTeleOp extends ChipBase {
     }
 
     @Override
+    protected boolean isAuto() {
+        return false;
+    }
+
+    @Override
     protected AllianceColor initialAllianceColor() {
         return AllianceColor.RED;
     }

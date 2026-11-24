@@ -6,6 +6,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.core.ChipBase;
 import org.firstinspires.ftc.teamcode.core.SmartGamepad;
+import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator;
 import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
 
 @TeleOp(name = "1 - Aiming TeleOp")
@@ -28,6 +29,11 @@ public class AimingTeleOp extends ChipBase {
     @Override
     protected Pose startPose() {
         return new Pose(0,0,0);
+    }
+
+    @Override
+    protected boolean isAuto() {
+        return false;
     }
 
     @Override
@@ -65,11 +71,22 @@ public class AimingTeleOp extends ChipBase {
         follower.manual(powers);
     }
 
+    @Override
+    protected void onRun() {
+        super.onRun();
 
+
+    }
 
     @Override
     protected void onTick() {
         super.onTick();
+
+        if (turret.isBusy()) {
+            statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.YELLOW);
+        } else {
+            statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.BLUE);
+        }
 
         Pose currentPose = follower.pose();
         aimController.tick(currentPose, allianceColor);

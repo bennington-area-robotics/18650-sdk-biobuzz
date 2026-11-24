@@ -12,6 +12,8 @@ public class Turret {
 
     private double targetPosition = 0;
 
+    private double angleOffset = 0;
+
     private final SmartMotor yawMotor;
 
     public Turret(SmartMotor yawMotor) {
@@ -50,6 +52,10 @@ public class Turret {
         return degrees + (360.0 * k);
     }
 
+    public boolean isBusy() {
+        return turretPID.isBusy();
+    }
+
     public void setTargetPosition(double degrees) {
         targetPosition = unwrapTarget(degrees, getCurrentPosition());
     }
@@ -59,9 +65,7 @@ public class Turret {
     }
 
     public double getCurrentPosition() {
-        float ticksPerYawRevolution = 288;
-        
-        return (((double)yawMotor.getCurrentPosition()) / ticksPerYawRevolution)*360;
+        return getRawPosition() + angleOffset;
     }
 
     public void tick() {
@@ -71,6 +75,17 @@ public class Turret {
     }
 
     public void reset() {
+        reset(0);
+    }
+
+    public void reset(double newPos) {
         yawMotor.resetEncoder();
+        angleOffset = newPos;
+    }
+
+    private double getRawPosition() {
+        float ticksPerYawRevolution = 288;
+
+        return (((double)yawMotor.getCurrentPosition()) / ticksPerYawRevolution)*360;
     }
 }

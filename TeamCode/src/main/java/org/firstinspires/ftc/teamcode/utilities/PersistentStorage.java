@@ -80,6 +80,16 @@ public class PersistentStorage {
     }
 
     /**
+     * Saves a long value.
+     *
+     * @param key   The key for storage.
+     * @param value The string value to save.
+     */
+    public static void saveLong(String key, long value) {
+        editor.putLong(key, value).apply();
+    }
+
+    /**
      * Saves a set of strings.
      *
      * @param key   The key for storage.
@@ -132,6 +142,17 @@ public class PersistentStorage {
      */
     public static String getString(String key, String defaultValue) {
         return prefs.getString(key, defaultValue);
+    }
+
+    /**
+     * Retrieves a long value.
+     *
+     * @param key          The key for retrieval.
+     * @param defaultValue The default value if the key is not found.
+     * @return The stored string value or the default value.
+     */
+    public static long getLong(String key, long defaultValue) {
+        return prefs.getLong(key, defaultValue);
     }
 
     /**

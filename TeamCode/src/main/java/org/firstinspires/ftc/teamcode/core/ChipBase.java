@@ -2,17 +2,26 @@ package org.firstinspires.ftc.teamcode.core;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import org.firstinspires.ftc.teamcode.components.AimController;
 import org.firstinspires.ftc.teamcode.components.Turret;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
 import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
 import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator;
 import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
+import org.firstinspires.ftc.teamcode.utilities.MatchStorage;
+import org.firstinspires.ftc.teamcode.utilities.PrettyTelemetry;
+
+import java.time.Instant;
 
 public abstract class ChipBase extends TeleOpCore {
     // Hardware
     protected SmartMotor yawMotor;
     protected SmartServo pitchServo;
+    protected SmartLimelight3A limelight;
+    protected GoBildaLEDIndicator statusLED;
 
     // Subsystems
     protected Turret turret;
@@ -22,16 +31,31 @@ public abstract class ChipBase extends TeleOpCore {
     // Utilities
     protected AllianceColor allianceColor;
 
-
     @Override
     protected void onInitialize() {
         super.onInitialize();
+
+        MatchStorage.MatchState state = MatchStorage.loadState();
 
         // Hardware
         try {
             pitchServo = hardware.getServo("pitchServo");
         } catch (Exception e) {
             prettyTelem.error("Pitch Servo failed to initialize with message: " + e.getMessage());
+        }
+
+        try {
+            limelight = hardware.getLimelight("limelight");
+            limelight.start();
+        } catch (Exception e) {
+            prettyTelem.error("Limelight camera failed to initialize with message: " + e.getMessage());
+        }
+
+        try {
+            statusLED = hardware.getLEDIndicator("statusLED");
+            statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.YELLOW);
+        } catch (Exception e) {
+            prettyTelem.error("Status LED failed to initialize with message: " + e.getMessage());
         }
 
         // Subsystems
@@ -51,7 +75,14 @@ public abstract class ChipBase extends TeleOpCore {
 
         try {
             follower = Constants.create(hardwareMap);
-            follower.setPose(startPose());
+            if (!isAuto() && System.nanoTime() - state.timestamp <= 30 * 1_000_000_000L && state.loadCount <= 1) {
+                follower.setPose(new Pose(state.robotX, state.robotY, state.robotHeading));
+                turret.reset(state.turretYaw);
+                prettyTelem.info("Loaded State: " + state.toString());
+            } else {
+                follower.setPose(startPose());
+                prettyTelem.info("Did not load state: " + state.toString() + "\nnanos: " + System.nanoTime() + "\ntime offset: " + (System.nanoTime() - state.timestamp) + "\nload count: " + state.loadCount);
+            }
         } catch (Exception e) {
             prettyTelem.error("Follower subsystem failed to initialize with message: " + e.getMessage());
         }
@@ -61,11 +92,38 @@ public abstract class ChipBase extends TeleOpCore {
     }
 
     protected abstract Pose startPose();
+
+    protected abstract boolean isAuto();
+
     protected abstract AllianceColor initialAllianceColor();
+
+    @Override
+    protected void onRun() {
+        super.onRun();
+
+        statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.GREEN);
+    }
+
+    private long tickCounter = 0;
 
     @Override
     protected void onTick() {
         super.onTick();
+        tickCounter++;
+
+        if (isAuto() && tickCounter % 20 == 0) {
+            Pose currentPose = follower.pose();
+
+            MatchStorage.saveState(
+                    currentPose.x(),
+                    currentPose.y(),
+                    currentPose.heading(),
+                    turret.getCurrentPosition(),
+                    System.nanoTime(),
+                    allianceColor,
+                    0
+            );
+        }
 
         follower.update();
     }

@@ -34,10 +34,10 @@ public class Constants {
         c.frontRightName.set("RFront");
         c.backLeftName.set("LRear");
         c.backRightName.set("RRear");
-        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
