@@ -2,19 +2,17 @@ package org.firstinspires.ftc.teamcode.core;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import org.firstinspires.ftc.teamcode.components.AimController;
 import org.firstinspires.ftc.teamcode.components.Turret;
+import org.firstinspires.ftc.teamcode.components.VisionController;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.hardware.Hub;
 import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
 import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
 import org.firstinspires.ftc.teamcode.hardware.SmartServo;
 import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator;
 import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
 import org.firstinspires.ftc.teamcode.utilities.MatchStorage;
-import org.firstinspires.ftc.teamcode.utilities.PrettyTelemetry;
-
-import java.time.Instant;
 
 public abstract class ChipBase extends TeleOpCore {
     // Hardware
@@ -22,11 +20,13 @@ public abstract class ChipBase extends TeleOpCore {
     protected SmartServo pitchServo;
     protected SmartLimelight3A limelight;
     protected GoBildaLEDIndicator statusLED;
+    protected SmartServo cameraServo;
 
     // Subsystems
     protected Turret turret;
     protected AimController aimController;
     protected Follower follower;
+    protected VisionController visionController;
 
     // Utilities
     protected AllianceColor allianceColor;
@@ -35,11 +35,13 @@ public abstract class ChipBase extends TeleOpCore {
     protected void onInitialize() {
         super.onInitialize();
 
+        Hub ch = hardware.getControlHub(), xh = hardware.getExpansionHub();
+
         MatchStorage.MatchState state = MatchStorage.loadState();
 
         // Hardware
         try {
-            pitchServo = hardware.getServo("pitchServo");
+            pitchServo = ch.getServo(Constants.pitchServo);
         } catch (Exception e) {
             prettyTelem.error("Pitch Servo failed to initialize with message: " + e.getMessage());
         }
@@ -47,12 +49,14 @@ public abstract class ChipBase extends TeleOpCore {
         try {
             limelight = hardware.getLimelight("limelight");
             limelight.start();
+            cameraServo = ch.getServo(Constants.cameraServo);
+            visionController = new VisionController(limelight, cameraServo);
         } catch (Exception e) {
-            prettyTelem.error("Limelight camera failed to initialize with message: " + e.getMessage());
+            prettyTelem.error("Limelight camera/servo failed to initialize with message: " + e.getMessage());
         }
 
         try {
-            statusLED = hardware.getLEDIndicator("statusLED");
+            statusLED = new GoBildaLEDIndicator(ch.getServo(Constants.statusLED));
             statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.YELLOW);
         } catch (Exception e) {
             prettyTelem.error("Status LED failed to initialize with message: " + e.getMessage());
@@ -60,7 +64,7 @@ public abstract class ChipBase extends TeleOpCore {
 
         // Subsystems
         try {
-            yawMotor = hardware.getMotor("yawMotor");
+            yawMotor = xh.getMotor(Constants.yawMotor);
             turret = new Turret(yawMotor);
             turret.reset();
         } catch (Exception e) {
@@ -125,6 +129,7 @@ public abstract class ChipBase extends TeleOpCore {
             );
         }
 
+        visionController.update();
         follower.update();
     }
 }
