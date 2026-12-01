@@ -11,7 +11,7 @@
 
 - Optimize first for helping Callam move the robot code forward safely and quickly.
 - Prefer understanding the active opmode and its live wiring over making assumptions from class names alone.
-- Start with `AimingTeleOp`, `SimpleTeleOp`, and the selected autonomous opmode for the team's Chip robot. Start with `SwerveTeleOp` for HWW's differential swerve.
+- Start with `AimingTeleOp`, `SimpleTeleOp`, and the selected autonomous opmode for the team's Chip robot.
 - Make small, behavior-aware edits unless a larger refactor is explicitly requested.
 - Do not remove or "simplify" state bridges until you confirm what cross-opmode behavior they preserve.
 
@@ -40,8 +40,6 @@
   Chip's teleop controls. Both use the mecanum follower and support robot-centric and field-centric driving. Aiming TeleOp also runs pose-based aiming.
 - `core/ChipBase.java` and `core/implementations/{Blue,Red}{Far,SoloFar,LoadingZone}Auto.java`
   Chip's shared hardware setup and the individual autonomous state machines. Each auto owns its paths, starting pose, alliance, and step transitions.
-- `core/implementations/SwerveTeleOp.java` and the swerve tester and calibration opmodes
-  HWW's differential swerve drive and diagnostics. Swerve TeleOp creates and drives the drivetrain directly.
 - `core/OpModeCore.java`
   The base lifecycle. It owns `Hardware`, `PersistentStorage`, telemetry setup, and the per-loop cache invalidation flow.
 - `core/TeleOpCore.java`
@@ -56,7 +54,7 @@
 - `Hardware` is now per-opmode, not global static state. Do not reintroduce the old `Hardware.init(...)` mental model.
 - `Hardware` hands out devices two ways: by robot-config name (`hardware.getMotor("x")`, throws `DeviceNotFoundException` naming what *is* configured) and by hub port (`hardware.getControlHub().getMotor(2)`, works on unconfigured ports). A port lookup on a configured port returns the same object as the name lookup. That depends on `ConfiguredPorts` re-reading the active robot config XML at init; if the read fails it logs a warning and every port looks unconfigured, so a name and a port can then yield two separate objects for one device. The first request for a device creates it; the external-encoder flag on later `getMotor` requests is ignored. `Hardware` and `Hub` only hand out general device types (motor, servo, CR servo, analog, digital, touch, color sensor). Sensor- or vendor-specific classes such as `GoBildaLEDIndicator` and `RevPotentiometer` wrap one of those with `new` and read through its cache, so they are never registered with `Hardware`. Don't add vendor-specific getters back to `Hardware` or `Hub`.
 - Several opmodes keep subsystem references in static fields and explicitly reset them on init. That is intentional protection against stale state across FTC opmode reruns.
-- `utilities/LiveMatchTuning.java` is the only intended match-facing `@Configurable` surface. Keep it scalar-only; do not add `@Configurable` back to mechanisms, subsystems, autos, or classes with complex object fields unless the Sloth patch-application cost has been reconsidered. `SwervePodRotationTester` exposes a single bench scalar (`ticksPerRadian`), and Chip's `Turret` has an existing annotation.
+- `utilities/LiveMatchTuning.java` is the only intended match-facing `@Configurable` surface. Keep it scalar-only; do not add `@Configurable` back to mechanisms, subsystems, autos, or classes with complex object fields unless the Sloth patch-application cost has been reconsidered. Chip's `Turret` has an existing annotation.
 
 ## Active Control Surfaces
 
@@ -66,8 +64,6 @@
   Source of truth for how autonomous initialization, firing readiness, obelisk acquisition assist, and path-step execution currently work.
 - `drive/pedroPathing/Constants.java`
   Shared follower and drivetrain tuning that affects both teleop follower-assisted behavior and autonomous.
-- `drive/pedroPathing/SwerveConstants.java`
-  Holds HWW's differential pod configuration and swerve calibration. Swerve TeleOp and the swerve diagnostics use its pod factories.
 - `utilities/LiveMatchTuning.java`
   Runtime Control Hub tuning for current match-facing scalar values. Autonomous path and plan constants are code-patched rather than exposed as live configurables.
 
@@ -171,9 +167,9 @@ A separate framework convention worth preserving even though no historical fix a
 - Pedro Pathing pinned to `com.pedropathing:revhub:3.0.2` with `com.pedropathing:tuning:1.0.0` for Chip's tuning opmode. Pedro 3.x is a major API redesign; use its current quickstart and docs when changing paths or drivetrain code.
 - Hot reload comes from Sloth: `dev.frozenmilk.sinister:Sloth:0.2.4` plus the `dev.frozenmilk:Load:0.2.4` Gradle plugin, applied in `TeamCode/build.gradle` as `dev.frozenmilk.sinister.sloth.load` (after `build.common.gradle`). It adds the `deploySloth` and `removeSlothRemote` tasks.
 - Shared IntelliJ run configs live in `.run/` and are committed: `Deploy Sloth` runs `:TeamCode:deploySloth`, and `TeamCode` runs `removeSlothRemote` before the normal install. `settings.gradle` pins `rootProject.name = 'HWW'` so the `TeamCode` config's module reference (`HWW.TeamCode`) resolves in any clone directory; do not rename it without updating `.run/TeamCode.run.xml`.
-- `@Configurable` runtime tuning and dashboard telemetry come from the Sloth build of Panels: `com.bylazar.sloth:fullpanels:0.2.4+1.0.12`. `OpModeCore` mirrors `PrettyTelemetry` to Panels; the swerve tester opmodes publish graphable values through `PanelsTelemetry` directly.
+- `@Configurable` runtime tuning and dashboard telemetry come from the Sloth build of Panels: `com.bylazar.sloth:fullpanels:0.2.4+1.0.12`. `OpModeCore` mirrors `PrettyTelemetry` to Panels.
 - Non-default Maven sources: `https://maven.brott.dev/` (Road Runner) and `https://repo.dairy.foundation/releases` + `/snapshots` (Sloth and the Sloth build of Panels). Pedro 3.x artifacts publish to Maven Central.
-- The `sugar` branch carries the alternative Sugar Snap/Glaze toolchain (`io.github.callamj.sugar`) in place of Sloth + Panels, including `HotOpMode`-based versions of the swerve tester opmodes.
+- The `sugar` branch carries the alternative Sugar Snap/Glaze toolchain (`io.github.callamj.sugar`) in place of Sloth + Panels. It still has the old swerve tester opmodes, which now live in the `hww-swerve` fork on master.
 - TeamCode-only Java deps worth noticing while reading utilities/persistence code: `commons-math3:3.6.1`, `jackson-databind:2.13.4.2`.
 
 ## Validation Guidance
