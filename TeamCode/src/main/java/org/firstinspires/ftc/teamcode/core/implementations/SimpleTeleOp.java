@@ -4,6 +4,7 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import org.firstinspires.ftc.teamcode.components.VisionController;
 import org.firstinspires.ftc.teamcode.core.ChipBase;
 import org.firstinspires.ftc.teamcode.core.SmartGamepad;
 import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
@@ -42,6 +43,14 @@ public class SimpleTeleOp extends ChipBase {
 
         if (gamepad1.rightBumperPressed()) {
             fieldCentric = !fieldCentric;
+        }
+
+        if (gamepad1.aPressed()) {
+            if (visionController.getMode() == VisionController.CameraState.HIVE_MODE) {
+                visionController.findBalls();
+            } else {
+                visionController.checkHives();
+            }
         }
 
         if (fieldCentric) {

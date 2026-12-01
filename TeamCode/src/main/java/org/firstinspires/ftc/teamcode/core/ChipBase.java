@@ -82,10 +82,10 @@ public abstract class ChipBase extends TeleOpCore {
             if (!isAuto() && System.nanoTime() - state.timestamp <= 30 * 1_000_000_000L && state.loadCount <= 1) {
                 follower.setPose(new Pose(state.robotX, state.robotY, state.robotHeading));
                 turret.reset(state.turretYaw);
-                prettyTelem.info("Loaded State: " + state.toString());
+                prettyTelem.info("Loaded State");
             } else {
                 follower.setPose(startPose());
-                prettyTelem.info("Did not load state: " + state.toString() + "\nnanos: " + System.nanoTime() + "\ntime offset: " + (System.nanoTime() - state.timestamp) + "\nload count: " + state.loadCount);
+                prettyTelem.info("Did not load state");
             }
         } catch (Exception e) {
             prettyTelem.error("Follower subsystem failed to initialize with message: " + e.getMessage());
