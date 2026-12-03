@@ -35,6 +35,10 @@
 
 ## Primary Entry Points
 
+- `core/implementations/AimingTeleOp.java` and `core/implementations/SimpleTeleOp.java`
+  Chip's teleop controls. Both use the mecanum follower and support robot-centric and field-centric driving. Aiming TeleOp also runs pose-based aiming.
+- `core/ChipBase.java` and `core/implementations/{Blue,Red}{Far,SoloFar,LoadingZone}Auto.java`
+  Chip's shared hardware setup and the individual autonomous state machines. Each auto owns its paths, starting pose, alliance, and step transitions.
 - `core/OpModeCore.java`
   The base lifecycle. It owns `Hardware`, `PersistentStorage`, telemetry setup, and the per-loop cache invalidation flow.
 - `core/TeleOpCore.java`
@@ -66,6 +70,11 @@
 - Robot opmodes: `Robots` builds the robot named by the opmode's type argument by reflection (resolving through routine classes and generic classes in between) and calls its `(RobotContext)` constructor; errors name the opmode, the robot and the constructor expected, and device errors from the constructor pass through unchanged. `RobotAuto` requires `alliance()`, `startPose()` and `routine()` (built right after `onRun()`); `RobotTeleOp` requires `alliance()` and may give a `startPose()`. Red and blue versions are separate opmodes: one-line subclasses of a shared class. There is deliberately no auto-to-teleop handoff yet: it was built and removed because competition and debugging cases (bench restarts after moving the robot, wrong-alliance teleop, reboots, opmodes in between, init-time override, logging) weren't designed. `Robot.getPose()`/`setPose()` exist so one can be added; design it against those cases before writing anything to storage.
 - `utilities/PersistentStorage.java`
   Static store over Android `SharedPreferences` (primitives, strings, sets, and Gson objects) that survives opmode switches and app restarts. `OpModeCore.initialize()` calls `PersistentStorage.init`. Nothing in the framework writes to it yet; forks use it to carry match state (alliance, pose, mechanism positions) from auto into teleop, so treat existing keys there as a cross-opmode contract. Any old `ColorMatchConfig` color keys are no longer read.
+
+## Chip Hardware And Auto Wiring
+
+- `ChipBase` initializes the follower, pitch servo, yaw motor, `Turret`, and `AimController` and sets the initial pose and alliance. `AimController` uses the follower pose and alliance for turret and pitch targets in Aiming TeleOp and the autos.
+- Each Chip autonomous toggles its own state from follower progress and any delays specified in that opmode. Read the selected auto before changing its setup or paths.
 
 ## Hardware And Sensor Notes
 
@@ -119,7 +128,7 @@ Framework conventions worth preserving even though no fix commit attests them:
 - `targetSdk` is intentionally pinned to 28 with `//noinspection ExpiredTargetSdkVersion` in `build.common.gradle`. Do not "fix" it — it is a deliberate FTC SDK requirement.
 - `versionCode` and `versionName` are scraped at configure time from `FtcRobotController/src/main/AndroidManifest.xml` by a regex in `build.common.gradle`. Bump version fields there, not in TeamCode.
 - FTC SDK pinned to `org.firstinspires.ftc:* @ 11.2.0` across RobotCore, Hardware, FtcCommon, Vision, Inspection, Blocks, OnBotJava, RobotServer.
-- Pedro Pathing pinned to `com.pedropathing:revhub:3.0.2` with `com.pedropathing:tuning:1.0.0` for the Pedro tuning opmode. Pedro 3.x is a major API redesign; use its current quickstart and docs when changing paths or drivetrain code.
+- Pedro Pathing pinned to `com.pedropathing:revhub:3.0.2` with `com.pedropathing:tuning:1.0.0` for Chip's tuning opmode. Pedro 3.x is a major API redesign; use its current quickstart and docs when changing paths or drivetrain code.
 - Hot reload comes from Sloth: `dev.frozenmilk.sinister:Sloth:0.2.4` plus the `dev.frozenmilk:Load:0.2.4` Gradle plugin, applied in `TeamCode/build.gradle` as `dev.frozenmilk.sinister.sloth.load` (after `build.common.gradle`). It adds the `deploySloth` and `removeSlothRemote` tasks.
 - Shared IntelliJ run configs live in `.run/` and are committed: `Deploy Sloth` runs `:TeamCode:deploySloth`, and `TeamCode` runs `removeSlothRemote` before the normal install. `settings.gradle` pins `rootProject.name = 'HWW'` so the `TeamCode` config's module reference (`HWW.TeamCode`) resolves in any clone directory; do not rename it without updating `.run/TeamCode.run.xml`.
 - `@Configurable` runtime tuning and dashboard telemetry come from the Sloth build of Panels: `com.bylazar.sloth:fullpanels:0.2.4+1.0.12`. `Display` mirrors to Panels (`PanelsTelemetry.INSTANCE.getTelemetry()`).
