@@ -1,91 +1,88 @@
 package org.firstinspires.ftc.teamcode.components;
 
 import com.bylazar.configurables.annotations.Configurable;
+import org.firstinspires.ftc.teamcode.commands.Command;
+import org.firstinspires.ftc.teamcode.core.Alliance;
+import org.firstinspires.ftc.teamcode.hardware.PositionControl;
 import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
+import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+import org.firstinspires.ftc.teamcode.hardware.Travel;
+import org.firstinspires.ftc.teamcode.hardware.controllers.Feedforward;
 import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
+import org.firstinspires.ftc.teamcode.hardware.rev.Rev;
+import org.firstinspires.ftc.teamcode.utilities.Pose;
+
+import java.util.function.Supplier;
+
+import static org.firstinspires.ftc.teamcode.core.Alliance.BLUE;
 
 @Configurable
 public class Turret {
-    PID turretPID;
+    PositionControl turretControl;
+    SmartServo servo;
+    Supplier<Pose> currentPoseSupplier;
+    Supplier<Alliance> allianceSupplier;
 
     private final float kP = 0.01f, kI = 0, kD = 0.02f, kF = 0;
+    private final double minAngle = -360;
+    private final double maxAngle = 360;
 
-    private double targetPosition = 0;
+    private final Pose negRedHive = new Pose(-22, 14),
+            posRedHive = new Pose(22, 14),
+            negBlueHive = new Pose(-22, -14),
+            posBlueHive = new Pose(22, -14);
 
-    private double angleOffset = 0;
-
-    private final SmartMotor yawMotor;
-
-    public Turret(SmartMotor yawMotor) {
+    public Turret(SmartMotor yawMotor, SmartServo servo, Supplier<Pose> currentPoseSupplier, Supplier<Alliance> allianceSupplier) {
         if (yawMotor == null) {
             throw new IllegalArgumentException("yawMotor must not be null");
         }
 
-        this.yawMotor = yawMotor;
-
-        turretPID = PID.builder()
-                .setKP(() -> kP)
-                .setKI(() -> kI)
-                .setKD(() -> kD)
-                .setKF(() -> kF)
-                .setTolerance(1)
-                .setDirectionalKF(true)
+        this.servo = servo;
+        this.currentPoseSupplier = currentPoseSupplier;
+        this.allianceSupplier = allianceSupplier;
+        
+        this.turretControl = yawMotor.positionControl()
+                .unitsPerTick(Rev.coreHex().degreesPerTick())
+                .controller(PID.builder()
+                        .kP(kP)
+                        .kI(kI)
+                        .kD(kD)
+                        .feedforward(Feedforward.constant(kF))
+                        .build()
+                )
+                .tolerance(1)
+                .travel(Travel.wrapped(minAngle, maxAngle))
                 .build();
     }
 
-    private double unwrapTarget(double degrees, double currentAngle) {
-        double minAngle = -360;
-        double maxAngle = 360;
-        
-        double minK = Math.ceil((minAngle - degrees) / 360.0);
-        double maxK = Math.floor((maxAngle - degrees) / 360.0);
-
-        if (minK > maxK) {
-            return Math.abs(currentAngle - minAngle) < Math.abs(currentAngle - maxAngle)
-                    ? minAngle
-                    : maxAngle;
-        }
-
-        double k = Math.round((currentAngle - degrees) / 360.0);
-        k = Math.max(minK, Math.min(maxK, k));
-
-        return degrees + (360.0 * k);
-    }
-
     public boolean isBusy() {
-        return turretPID.isBusy();
+        return turretControl.isBusy();
+    }
+    
+    public Command autoAim() {
+        Pose currentPose = currentPoseSupplier.get();
+        Pose targetPose = getTargetHive(currentPose, allianceSupplier.get());
+
+        double relativeX = targetPose.x() - currentPose.x();
+        double relativeY = targetPose.y() - currentPose.y();
+
+        double bearing = Math.toDegrees(Math.atan2(relativeX, relativeY));
+
+        double distance = Math.sqrt(Math.pow(relativeX, 2) + Math.pow(relativeY, 2));
+
+        double pitch = Math.toDegrees(Math.atan2(60,distance));
+        double yaw = bearing - 90 + Math.toDegrees(currentPose.heading());
+
+        float degreesPerPitch = 270;
+        servo.setPosition(0.5 + pitch/degreesPerPitch);
+        return turretControl.moveTo(yaw).requires(this);
     }
 
-    public void setTargetPosition(double degrees) {
-        targetPosition = unwrapTarget(degrees, getCurrentPosition());
-    }
-
-    public double getTargetPosition() {
-        return targetPosition;
-    }
-
-    public double getCurrentPosition() {
-        return getRawPosition() + angleOffset;
-    }
-
-    public void tick() {
-        turretPID.calcPosition(targetPosition, getCurrentPosition());
-
-        yawMotor.setPower(turretPID.result());
-    }
-
-    public void reset() {
-        reset(0);
-    }
-
-    public void reset(double newPos) {
-        yawMotor.resetEncoder();
-        angleOffset = newPos;
-    }
-
-    private double getRawPosition() {
-        float ticksPerYawRevolution = 288;
-
-        return (((double)yawMotor.getCurrentPosition()) / ticksPerYawRevolution)*360;
+    private Pose getTargetHive(Pose currentPose, Alliance allianceColor) {
+        if (currentPose.x() > 0) {
+            return allianceColor == BLUE? posBlueHive : posRedHive;
+        } else {
+            return allianceColor == BLUE ? negBlueHive : negRedHive;
+        }
     }
 }

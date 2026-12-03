@@ -5,9 +5,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import org.firstinspires.ftc.teamcode.core.ChipBase;
 import org.firstinspires.ftc.teamcode.core.SmartGamepad;
-import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
 
 @Autonomous(name = "BLUE Far - SOLO")
 public class BlueSoloFarAuto extends ChipBase {

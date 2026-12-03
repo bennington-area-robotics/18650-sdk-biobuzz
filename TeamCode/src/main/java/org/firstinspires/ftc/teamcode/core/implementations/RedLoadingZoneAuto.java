@@ -2,11 +2,9 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import org.firstinspires.ftc.teamcode.core.ChipBase;
 import org.firstinspires.ftc.teamcode.core.SmartGamepad;
 import com.pedropathing.api.Paths;
 import com.pedropathing.paths.Path;
-import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
 
 @Autonomous(name = "RED Loading Zone")
 public class RedLoadingZoneAuto extends ChipBase {

@@ -2,12 +2,10 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.ChipBase;
 import org.firstinspires.ftc.teamcode.core.SmartGamepad;
 import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
 import org.firstinspires.ftc.teamcode.hardware.limelight.ColorTarget;
 import org.firstinspires.ftc.teamcode.hardware.limelight.LimelightTarget;
-import org.firstinspires.ftc.teamcode.utilities.AllianceColor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
