@@ -3,61 +3,61 @@ package org.firstinspires.ftc.teamcode.core;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 /**
- * Base class for tele-operated op modes that need stable edge-triggered gamepad handling.
+ * Base class for teleops. {@link #gamepad1} and {@link #gamepad2} are {@link SmartGamepad}s,
+ * refreshed at the start of every loop, so presses work in any hook; most teleop code goes in
+ * {@link #onTick()}, which also has this loop's fresh readings:
+ * <pre>{@code
+ * @Override protected void onTick() {
+ *     drive.drive(-gamepad1.leftStickY, gamepad1.leftStickX, gamepad1.rightStickX);
+ *     if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28));
+ * }
+ * }</pre>
+ * They also work in {@link #onInitLoop()}. A button already held when start is pressed doesn't
+ * count as a fresh press. The SDK's own gamepads aren't available; {@link SmartGamepad#getRaw()}
+ * reaches them for anything not covered.
  */
 public abstract class TeleOpCore extends OpModeCore {
 
-	protected final Gamepad previousGamepad1 = new Gamepad();
-	protected final Gamepad previousGamepad2 = new Gamepad();
+	/** Driver 1's gamepad this loop: buttons, sticks, presses ({@code aPressed()}), rumble. */
+	protected SmartGamepad gamepad1;
 
-	/**
-	 * Captures the starting controller state before consumer initialization so button edge detection
-	 * is valid on the first loop. TeleOp consumers cannot override this framework step.
-	 */
+	/** Driver 2's gamepad this loop. */
+	protected SmartGamepad gamepad2;
+
+	private final Gamepad previous1 = new Gamepad();
+	private final Gamepad previous2 = new Gamepad();
+
 	@Override
-	protected final void frameworkInitialize(){
-		//save the current gamepad states to compare against to avoid errors
-		previousGamepad1.copy(gamepad1);
-		previousGamepad2.copy(gamepad2);
+	final void frameworkInitialize(){
+		// Nothing counts as pressed at INIT: start from the current state.
+		previous1.copy(sdkGamepad1());
+		previous2.copy(sdkGamepad2());
+		readGamepads();
 	}
 
-	/**
-	 * Processes gamepad transitions before running the shared framework tick behavior.
-	 * Overrides of this method must call {@code super.frameworkTick()}.
-	 */
 	@Override
-	protected void frameworkTick() {
-		checkGamepads();
+	final void frameworkInitTick(){
+		readGamepads();
+	}
+
+	@Override
+	final void frameworkTick() {
+		readGamepads();
 		super.frameworkTick();
 	}
 
-	/**
-	 * Snapshots controller state, wraps it in {@link SmartGamepad}, dispatches to the subclass,
-	 * then stores the current state for the next tick's edge detection.
-	 */
-	private void checkGamepads() {
-		//store the current game pads since this state can change while in a check cycle
-		Gamepad gamepad1Base = new Gamepad();
-		gamepad1Base.copy(this.gamepad1);
-		Gamepad gamepad2Base = new Gamepad();
-		gamepad2Base.copy(this.gamepad2);
-
-        // wrap with our own gamepad wrapper, since the official SDK can lie about rising/falling edge detections
-        SmartGamepad gamepad1 = new SmartGamepad(gamepad1Base, previousGamepad1);
-        SmartGamepad gamepad2 = new SmartGamepad(gamepad2Base, previousGamepad2);
-
-		checkGamepads(gamepad1, gamepad2);
-
-		//save the last gamepad state to compare again later
-		previousGamepad1.copy(gamepad1Base);
-		previousGamepad2.copy(gamepad2Base);
+	/** Takes this loop's state, compared with last loop's for presses and releases. */
+	private void readGamepads(){
+		gamepad1 = read(sdkGamepad1(), previous1);
+		gamepad2 = read(sdkGamepad2(), previous2);
 	}
 
-	/**
-	 * Check for button updates on all controllers.
-	 *
-	 * @param gamepad1 the state of gamepad1.
-	 * @param gamepad2 the state of gamepad2.
-	 */
-	protected abstract void checkGamepads(SmartGamepad gamepad1, SmartGamepad gamepad2);
+	static SmartGamepad read(Gamepad live, Gamepad previous){
+		Gamepad now = new Gamepad();
+		now.copy(live);
+		Gamepad last = new Gamepad();
+		last.copy(previous);
+		previous.copy(now);
+		return new SmartGamepad(live, now, last);
+	}
 }
