@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.SmartGamepad;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator;
+import org.firstinspires.ftc.teamcode.core.Alliance;
+import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
+import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 @TeleOp(name = "1 - Aiming TeleOp")
-public class AimingTeleOp extends ChipBase {
+public class AimingTeleOp extends RobotTeleOp<ChipBase> {
 
     private boolean fieldCentric = false;
 
@@ -16,12 +14,12 @@ public class AimingTeleOp extends ChipBase {
     protected void onInitialize() {
         super.onInitialize();
 
-        prettyTelem.addData("Pos X", () -> follower.pose().x());
-        prettyTelem.addData("Pos Y", () -> follower.pose().y());
-        prettyTelem.addData("Heading", () -> follower.pose().heading());
+        display.show("Pos X", () -> robot.getPose().x());
+        display.show("Pos Y", () -> robot.getPose().y());
+        display.show("Heading", () -> robot.getPose().heading());
 
-        prettyTelem.addData("Target", turret::getTargetPosition);
-        prettyTelem.addData("Current", turret::getCurrentPosition);
+        //display.show("Target", robot.turret::getTargetPosition);
+        //display.show("Current", robot.turret::getCurrentPosition);
     }
 
     @Override
@@ -30,63 +28,30 @@ public class AimingTeleOp extends ChipBase {
     }
 
     @Override
-    protected boolean isAuto() {
-        return false;
-    }
-
-    @Override
-    protected AllianceColor initialAllianceColor() {
-        return AllianceColor.RED;
-    }
-
-    @Override
-    protected void checkGamepads(SmartGamepad gamepad1, SmartGamepad gamepad2) {
-        DrivePowers powers;
-
-        if (fieldCentric) {
-            powers = ManualDrive.fieldCentric(
-                    gamepad1.leftStickY,
-                    gamepad1.leftStickX,
-                    -gamepad1.rightStickX,
-                    follower.pose().heading()
-            );
-        } else {
-            powers = new DrivePowers(-gamepad1.leftStickY, -gamepad1.leftStickX, -gamepad1.rightStickX);
-        }
-
-       if (gamepad1.aPressed()) {
-           if (allianceColor == AllianceColor.BLUE) {
-               allianceColor = AllianceColor.RED;
-           } else {
-               allianceColor = AllianceColor.BLUE;
-           }
-       }
-
-        if (gamepad1.rightBumperPressed()) {
-            fieldCentric = !fieldCentric;
-        }
-
-        follower.manual(powers);
-    }
-
-    @Override
-    protected void onRun() {
-        super.onRun();
-
-
+    protected Alliance alliance() {
+        return Alliance.RED;
     }
 
     @Override
     protected void onTick() {
         super.onTick();
 
-        if (turret.isBusy()) {
-            statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.YELLOW);
-        } else {
-            statusLED.setColor(GoBildaLEDIndicator.IndicatorColor.BLUE);
-        }
+        if (gamepad1.rightBumperPressed()) {
+            fieldCentric = !fieldCentric;
 
-        Pose currentPose = follower.pose();
-        aimController.tick(currentPose, allianceColor);
+            if (fieldCentric) {
+                robot.drive.fieldCentric(
+                        () -> gamepad1.leftStickY,
+                        () -> gamepad1.leftStickX,
+                        () -> -gamepad1.rightStickX
+                );
+            } else {
+                robot.drive.robotCentric(
+                        () -> gamepad1.leftStickY,
+                        () -> gamepad1.leftStickX,
+                        () -> -gamepad1.rightStickX
+                );
+            }
+        }
     }
 }

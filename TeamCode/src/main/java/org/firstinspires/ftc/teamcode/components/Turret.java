@@ -60,22 +60,24 @@ public class Turret {
     }
     
     public Command autoAim() {
-        Pose currentPose = currentPoseSupplier.get();
-        Pose targetPose = getTargetHive(currentPose, allianceSupplier.get());
+        return Command.build().onUpdate(() -> {
+            Pose currentPose = currentPoseSupplier.get();
+            Pose targetPose = getTargetHive(currentPose, allianceSupplier.get());
 
-        double relativeX = targetPose.x() - currentPose.x();
-        double relativeY = targetPose.y() - currentPose.y();
+            double relativeX = targetPose.x() - currentPose.x();
+            double relativeY = targetPose.y() - currentPose.y();
 
-        double bearing = Math.toDegrees(Math.atan2(relativeX, relativeY));
+            double bearing = Math.toDegrees(Math.atan2(relativeX, relativeY));
 
-        double distance = Math.sqrt(Math.pow(relativeX, 2) + Math.pow(relativeY, 2));
+            double distance = Math.sqrt(Math.pow(relativeX, 2) + Math.pow(relativeY, 2));
 
-        double pitch = Math.toDegrees(Math.atan2(60,distance));
-        double yaw = bearing - 90 + Math.toDegrees(currentPose.heading());
+            double pitch = Math.toDegrees(Math.atan2(60,distance));
+            double yaw = bearing - 90 + currentPose.heading();
 
-        float degreesPerPitch = 270;
-        servo.setPosition(0.5 + pitch/degreesPerPitch);
-        return turretControl.moveTo(yaw).requires(this);
+            float degreesPerPitch = 270;
+            servo.setPosition(0.5 + pitch/degreesPerPitch);
+            turretControl.setTarget(yaw);
+        }).requires(this);
     }
 
     private Pose getTargetHive(Pose currentPose, Alliance allianceColor) {

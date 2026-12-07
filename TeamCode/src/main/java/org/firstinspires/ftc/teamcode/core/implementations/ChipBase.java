@@ -3,17 +3,16 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 import com.pedropathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.components.Turret;
 import org.firstinspires.ftc.teamcode.components.VisionController;
-import org.firstinspires.ftc.teamcode.core.Robot;
+import org.firstinspires.ftc.teamcode.core.PedroRobot;
 import org.firstinspires.ftc.teamcode.core.RobotContext;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.hardware.Hub;
 import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
-import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
 import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
 
 
-public abstract class ChipBase extends Robot {
+public abstract class ChipBase extends PedroRobot {
     Follower follower;
     SmartServo cameraServo;
     VisionController visionController;
@@ -21,7 +20,7 @@ public abstract class ChipBase extends Robot {
     Turret turret;
 
     protected ChipBase(RobotContext context) {
-        super(context);
+        super(context, Constants::create);
 
         Hub ch = hardware().controlHub(), xh = hardware().expansionHub();
 
@@ -29,15 +28,15 @@ public abstract class ChipBase extends Robot {
         cameraServo = hardware().controlHub().servo(Constants.cameraServo);
         visionController = new VisionController(hardware().limelight("limelight"), cameraServo);
 
-        turret = new Turret(xh.motor(Constants.yawMotor), ch.servo(Constants.pitchServo), this::getPose);
+        turret = new Turret(xh.motor(Constants.yawMotor), ch.servo(Constants.pitchServo), this::getPose, this::getAlliance);
     }
 
-    @Override public void update() { follower.update(); }
-    @Override public Pose getPose() { return Pose.fromPedro(follower.pose()); }
-    @Override public void setPose(Pose pose) { follower.setPose(pose.toPedro()); }
+    @Override
+    protected FieldSymmetry fieldSymmetry() {
+        return FieldSymmetry.ROTATIONAL;
+    }
 
-
-//    // Hardware
+    //    // Hardware
 //    protected
 //    protected
 //    protected GoBildaLEDIndicator statusLED;

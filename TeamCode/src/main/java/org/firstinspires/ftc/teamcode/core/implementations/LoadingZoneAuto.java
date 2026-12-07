@@ -5,16 +5,20 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
+import org.firstinspires.ftc.teamcode.core.BlueAlliance;
+import org.firstinspires.ftc.teamcode.core.RedAlliance;
 import org.firstinspires.ftc.teamcode.core.RobotAuto;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 import static org.firstinspires.ftc.teamcode.commands.Commands.*;
 import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
-import static org.firstinspires.ftc.teamcode.drive.DriveCommands.follow;
 
 public abstract class LoadingZoneAuto extends RobotAuto<ChipBase> {
-    protected abstract Path moveToFiring();
-    protected abstract Path park();
+
+    @Override
+    protected Pose startPose() {
+        return alliance().pick(new Pose(63, 63, 180), new Pose(-63, -63, 0));
+    }
 
     @Override
     protected Command routine() {
@@ -23,62 +27,16 @@ public abstract class LoadingZoneAuto extends RobotAuto<ChipBase> {
         return race(
                 forever(robot.turret.autoAim()),
                 sequence(
-                        follow(robot.follower, moveToFiring()),
+                        robot.drive.fromRed().lineTo(new Pose(48, 61, 180)), // Move to fire
                         fire,
-                        follow(robot.follower, park())
+                        robot.drive.fromRed().lineTo(new Pose(48, 16, 180)) // Park
                 )
         );
     }
 
     @Autonomous(name = "RED Loading Zone - TEAM")
-    public class RedLoadingAuto extends LoadingZoneAuto {
-        private Pose firing = new Pose(48, 61, 180);
-        private Pose park = new Pose(48, 16, 180);
-
-        @Override
-        protected Path moveToFiring() {
-            return Paths.line(startPose().toPedro(), firing.toPedro()).linear(startPose().toPedro(), firing.toPedro());
-        }
-
-        @Override
-        protected Path park() {
-            return Paths.line(firing.toPedro(), park.toPedro()).linear(firing.toPedro(), park.toPedro());
-        }
-
-        @Override
-        protected Alliance alliance() {
-            return Alliance.RED;
-        }
-
-        @Override
-        protected Pose startPose() {
-            return new Pose(63, 63, 180);
-        }
-    }
+    public static class RedLoadingAuto extends LoadingZoneAuto implements RedAlliance {}
 
     @Autonomous(name = "BLUE Loading Zone - TEAM")
-    public class BlueLoadingAuto extends LoadingZoneAuto {
-        private Pose firing = new Pose(-48, -61, 0);
-        private Pose park = new Pose(-48, -16, 0);
-
-        @Override
-        protected Path moveToFiring() {
-            return Paths.line(startPose().toPedro(), firing.toPedro()).linear(startPose().toPedro(), firing.toPedro());
-        }
-
-        @Override
-        protected Path park() {
-            return Paths.line(firing.toPedro(), park.toPedro()).linear(firing.toPedro(), park.toPedro());
-        }
-
-        @Override
-        protected Alliance alliance() {
-            return Alliance.BLUE;
-        }
-
-        @Override
-        protected Pose startPose() {
-            return new Pose(-63, -63, 0);
-        }
-    }
+    public static class BlueLoadingAuto extends LoadingZoneAuto implements BlueAlliance {}
 }
