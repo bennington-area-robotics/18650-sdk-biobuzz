@@ -8,33 +8,17 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * <h3>A class intended to be a simple, universal bridge between different Pose classes.</h3>
- * Immutable. Stores inches and degrees whatever units it was built from, and normalizes angles to
- * [-180, 180). The {@code plus...} and {@link #withOffset} methods add along the field axes, not
- * relative to the pose's own heading.
- * <pre><code>
- *     // Create a pose (inches and degrees)
- *     Pose pose2D = new Pose(15, 25, 45);                 // x, y, heading
- *     Pose pose3D = new Pose(15, 25, 5, 120, 30, 0);      // x, y, z, yaw, pitch, roll
- *
- *     // Convert from FTC navigation poses, in any units
- *     Pose fromNav2D = Pose.from(new Pose2D(DistanceUnit.INCH, 5, 10, AngleUnit.DEGREES, 45));
- *     Pose fromNav3D = Pose.from(new Pose3D(
- *             new Position(DistanceUnit.METER, 1, 2, 0, 0),
- *             new YawPitchRollAngles(AngleUnit.DEGREES, 90, 0, 0, 0)));
- *
- *     // Convert back
- *     Pose2D nav2D = pose2D.toPose2D();
- *     Pose3D nav3D = pose3D.toPose3D();
- *
- *     // Pedro Pathing (same axes and origin; heading in radians on Pedro's side)
- *     Pose robot = Pose.fromPedro(follower.pose());
- *     follower.setPose(new Pose(9, 60, 0).toPedro());
- * </code></pre>
- * <hr>
- * <br>
- * <h1>Visualizing Coordinates:</h1>
- *
+ * An immutable pose with distances in inches and angles in degrees, normalized to [-180, 180).
+ * For a field pose, {@link #plusX} moves along the field's x axis. {@link #transformBy} applies
+ * an offset in the pose's own frame.
+ * <pre>{@code
+ * Pose robot = new Pose(10, 20, 90);
+ * Pose alongFieldX = robot.plusX(12);                   // (22, 20), heading 90°
+ * Pose alongRobotX = robot.transformBy(new Pose(12, 0)); // (10, 32), heading 90°
+ * }</pre>
+ * Use {@link #from(Pose2D)} or {@link #from(Pose3D)} for FTC SDK poses, and {@link #fromPedro}
+ * or {@link #toPedro()} for Pedro Pathing.
+ * <p><b>Field coordinates</b>
  * <pre>
  *                               ,_,
  *                               |_/
@@ -47,7 +31,7 @@ import java.util.Objects;
  *           /          / /#/                      |  /                      \  /#/    /          /
  *          /          / /#/                       | /                        \/#/    /          /
  *         /          / /#/                        |/                         /#/    /   BLUE   /
- *        /   RED    / /#/          -x ____________|____________ +y          /#/    /          /
+ *        /   RED    / /#/          -y ____________|____________ +y          /#/    /          /
  *       /          / /#/                         /               _,_,      /#/    /          /
  *      /          / /#/ \                       /                \|./     /#/    /          /
  *     /          / /#/   \                     /                 _| |    /#/    /          /
@@ -57,9 +41,7 @@ import java.util.Objects;
  *               |/      /                                       / | | |/
  *               +-----------------------------------------------------+
  *  </pre>
- *  <br>
- *  <h1>Visualizing Orientation:</h1>
- *  <hr>
+ *  <p><b>Orientation</b>
  *  <pre>
  *              &#x293A; yaw (heading)
  *              |
@@ -469,6 +451,11 @@ public class Pose {
         return new Pose(x, y, 0, yaw, 0, 0, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
     }
 
+    /** This pose with a new x, y and heading, keeping z, pitch, roll and the acquisition time. */
+    Pose mapped(double xInches, double yInches, double headingDegrees) {
+        return new Pose(xInches, yInches, z, headingDegrees, pitch, roll, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
+    }
+
     /**
      * @return the distance to the other pose on the field plane, ignoring z, in inches.
      */
@@ -576,14 +563,16 @@ public class Pose {
     }
 
     /**
-     * Provides a formatted string representation of the Pose.
-     *
-     * @return A string representing the Pose's position and orientation.
+     * @return the pose to 1 decimal place, inches and degrees, e.g. {@code (x=12.0, y=-34.5, heading=90.0)}
+     * on the field plane, or with z, yaw, pitch and roll when any of z, pitch or roll isn't 0.
      */
     @NonNull
     @Override
     public String toString() {
-        return String.format(Locale.ROOT, "Position(x=%.3f, y=%.3f, z=%.3f, yaw=%.3f, pitch=%.3f, roll=%.3f)",
+        if (z == 0 && pitch == 0 && roll == 0) {
+            return String.format(Locale.ROOT, "(x=%.1f, y=%.1f, heading=%.1f)", x, y, yaw);
+        }
+        return String.format(Locale.ROOT, "(x=%.1f, y=%.1f, z=%.1f, yaw=%.1f, pitch=%.1f, roll=%.1f)",
                 x, y, z, yaw, pitch, roll);
     }
 }

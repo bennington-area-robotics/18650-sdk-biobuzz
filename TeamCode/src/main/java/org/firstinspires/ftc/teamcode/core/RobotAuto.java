@@ -8,18 +8,24 @@ import java.util.Objects;
 
 /**
  * An autonomous for a {@link Robot}: name the robot, say where it starts, and give the routine.
- * Write one class per routine and a one-line class per alliance:
+ * Write one class per routine, with its poses written once for one alliance, and a one-line class
+ * per alliance:
  * <pre>{@code
  * public abstract class FarAuto extends RobotAuto<Chip> {
- *     @Override protected Pose startPose() { return getAlliance().pick(RED_START, BLUE_START); }
- *     @Override protected Command routine() {
- *         return sequence(follow(robot.follower, toGoal()), robot.shooter.fireAll());
- *     }
- * }
+ *     static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45);   // red's
  *
- * @Autonomous(name = "Red Far")
- * public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
+ *     @Override protected Pose startPose() { return robot.fromRed(START); }
+ *     @Override protected Command routine() {
+ *         return sequence(robot.drive.fromRed().lineTo(SCORING), robot.shooter.fireAll());
+ *     }
+ *
+ *     @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}
+ *     @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
+ * }
  * }</pre>
+ * {@code fromRed} maps red's poses to blue's by the robot's {@link Robot#fieldSymmetry()};
+ * {@code robot.drive} comes from {@link PedroRobot}. The SDK only runs opmode classes that are
+ * top-level or {@code static}.
  * The robot is built and moved to {@link #startPose()} at INIT, before {@link #onInitialize()}.
  * {@link #routine()} is built when start is pressed, right after {@link #onRun()}, so it can use
  * anything worked out during init (e.g. in {@link #onInitLoop()}), and then scheduled. Telemetry
@@ -47,8 +53,13 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     private long startNanos;
     private double endedAfterSeconds = Double.NaN;
 
-    /** The alliance this auto plays for. Each alliance's version of a routine says which. */
-    protected abstract Alliance alliance();
+    /**
+     * The alliance this auto plays for: red if the opmode {@code implements RedAlliance}, blue if it
+     * {@code implements BlueAlliance}. Neither or both throws at INIT. You can override it instead.
+     */
+    protected Alliance alliance() {
+        return Alliance.ofOpMode(this);
+    }
 
     /** Where the robot starts on the field, for {@link #getAlliance()}; null leaves it as the robot set it up. */
     protected abstract Pose startPose();
@@ -81,8 +92,8 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     }
 
     @Override
-    final void robotTick() {
-        robot.update();
+    final void robotTick(boolean started) {
+        robot.frameworkUpdate(started);
         if (routine != null && Double.isNaN(endedAfterSeconds) && !isScheduled(routine)) {
             endedAfterSeconds = (System.nanoTime() - startNanos) / 1e9;
         }
