@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 @TeleOp(name = "1 - Aiming TeleOp")
-public class AimingTeleOp extends RobotTeleOp<ChipBase> {
+public class AimingTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
 
@@ -17,9 +17,6 @@ public class AimingTeleOp extends RobotTeleOp<ChipBase> {
         display.show("Pos X", () -> robot.getPose().x());
         display.show("Pos Y", () -> robot.getPose().y());
         display.show("Heading", () -> robot.getPose().heading());
-
-        //display.show("Target", robot.turret::getTargetPosition);
-        //display.show("Current", robot.turret::getCurrentPosition);
     }
 
     @Override

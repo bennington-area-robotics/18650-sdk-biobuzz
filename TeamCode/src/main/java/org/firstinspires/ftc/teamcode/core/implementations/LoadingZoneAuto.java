@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import com.pedropathing.api.Paths;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.BlueAlliance;
 import org.firstinspires.ftc.teamcode.core.RedAlliance;
 import org.firstinspires.ftc.teamcode.core.RobotAuto;
@@ -13,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utilities.Pose;
 import static org.firstinspires.ftc.teamcode.commands.Commands.*;
 import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
 
-public abstract class LoadingZoneAuto extends RobotAuto<ChipBase> {
+public abstract class LoadingZoneAuto extends RobotAuto<Chip> {
 
     @Override
     protected Pose startPose() {

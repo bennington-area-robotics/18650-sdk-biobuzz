@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 import static org.firstinspires.ftc.teamcode.commands.Commands.*;
 
-public abstract class FarAuto extends RobotAuto<ChipBase> {
+public abstract class FarAuto extends RobotAuto<Chip> {
 
     @Override
     protected Pose startPose() {

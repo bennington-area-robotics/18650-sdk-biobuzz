@@ -1,14 +1,11 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.components.VisionController;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 
 @TeleOp(name = "2 - Simple TeleOp")
-public class SimpleTeleOp extends RobotTeleOp<ChipBase> {
+public class SimpleTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
 

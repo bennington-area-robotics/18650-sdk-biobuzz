@@ -12,14 +12,14 @@ import org.firstinspires.ftc.teamcode.hardware.SmartServo;
 import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
 
 
-public class ChipBase extends PedroRobot {
+public class Chip extends PedroRobot {
     Follower follower;
     SmartServo cameraServo;
     VisionController visionController;
     SmartLimelight3A limelight;
     Turret turret;
 
-    protected ChipBase(RobotContext context) {
+    protected Chip(RobotContext context) {
         super(context, Constants::create);
 
         Hub ch = hardware().controlHub(), xh = hardware().expansionHub();

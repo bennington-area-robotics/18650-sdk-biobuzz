@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utilities.Pose;
 import static org.firstinspires.ftc.teamcode.commands.Commands.*;
 import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
 
-public class SoloFarAuto extends RobotAuto<ChipBase> {
+public class SoloFarAuto extends RobotAuto<Chip> {
 
     @Override
     protected Pose startPose() {

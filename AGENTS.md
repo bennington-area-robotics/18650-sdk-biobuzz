@@ -73,7 +73,7 @@
 
 ## Chip Hardware And Auto Wiring
 
-- `ChipBase` initializes the follower, pitch servo, yaw motor, `Turret`, and `AimController` and sets the initial pose and alliance. `AimController` uses the follower pose and alliance for turret and pitch targets in Aiming TeleOp and the autos.
+- `Chip` initializes the follower, pitch servo, yaw motor, `Turret`, and `AimController` and sets the initial pose and alliance. `AimController` uses the follower pose and alliance for turret and pitch targets in Aiming TeleOp and the autos.
 - Each Chip autonomous toggles its own state from follower progress and any delays specified in that opmode. Read the selected auto before changing its setup or paths.
 
 ## Hardware And Sensor Notes
