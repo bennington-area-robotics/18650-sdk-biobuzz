@@ -27,34 +27,36 @@ public class SimpleTeleOp extends RobotTeleOp<ChipBase> {
     }
 
     @Override
+    protected void onRun() {
+        super.onRun();
+
+        setDefault(robot.drive.robotCentric(
+                () -> gamepad1.leftStickX,
+                () -> gamepad1.leftStickY,
+                () -> gamepad1.rightStickX
+        ));
+    }
+
+    @Override
     protected void onTick() {
         super.onTick();
 
-        DrivePowers powers;
-
-        if (gamepad1.rightBumperPressed()) {
-            fieldCentric = !fieldCentric;
-        }
-
         if (gamepad1.aPressed()) {
-            if (robot.visionController.getMode() == VisionController.CameraState.HIVE_MODE) {
-                robot.visionController.findBalls();
+            fieldCentric = !fieldCentric;
+
+            if (fieldCentric) {
+                setDefault(robot.drive.fieldCentric(
+                        () -> gamepad1.leftStickX,
+                        () -> gamepad1.leftStickY,
+                        () -> gamepad1.rightStickX
+                ));
             } else {
-                robot.visionController.checkHives();
+                setDefault(robot.drive.robotCentric(
+                        () -> gamepad1.leftStickX,
+                        () -> gamepad1.leftStickY,
+                        () -> gamepad1.rightStickX
+                ));
             }
         }
-
-        if (fieldCentric) {
-            powers = ManualDrive.fieldCentric(
-                    gamepad1.leftStickY,
-                    gamepad1.leftStickX,
-                    -gamepad1.rightStickX,
-                    robot.getPose().heading()
-            );
-        } else {
-            powers = new DrivePowers(-gamepad1.leftStickY, -gamepad1.leftStickX, -gamepad1.rightStickX);
-        }
-
-        robot.follower.manual(powers);
     }
 }

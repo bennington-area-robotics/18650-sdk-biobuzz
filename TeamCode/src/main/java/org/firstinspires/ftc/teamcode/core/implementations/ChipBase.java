@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.hardware.SmartServo;
 import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
 
 
-public abstract class ChipBase extends PedroRobot {
+public class ChipBase extends PedroRobot {
     Follower follower;
     SmartServo cameraServo;
     VisionController visionController;
@@ -34,6 +34,11 @@ public abstract class ChipBase extends PedroRobot {
     @Override
     protected FieldSymmetry fieldSymmetry() {
         return FieldSymmetry.ROTATIONAL;
+    }
+
+    @Override
+    protected double redDriverHeading() {
+        return 270;
     }
 
     //    // Hardware

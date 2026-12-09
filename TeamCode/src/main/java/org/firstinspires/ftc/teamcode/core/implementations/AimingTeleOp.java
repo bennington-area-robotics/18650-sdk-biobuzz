@@ -23,6 +23,19 @@ public class AimingTeleOp extends RobotTeleOp<ChipBase> {
     }
 
     @Override
+    protected void onRun() {
+        super.onRun();
+
+        setDefault(robot.drive.robotCentric(
+                () -> -gamepad1.leftStickY,
+                () -> -gamepad1.leftStickX,
+                () -> -gamepad1.rightStickX
+        ));
+
+        setDefault(robot.turret.autoAim());
+    }
+
+    @Override
     protected Pose startPose() {
         return new Pose(0,0,0);
     }
@@ -40,17 +53,17 @@ public class AimingTeleOp extends RobotTeleOp<ChipBase> {
             fieldCentric = !fieldCentric;
 
             if (fieldCentric) {
-                robot.drive.fieldCentric(
-                        () -> gamepad1.leftStickY,
-                        () -> gamepad1.leftStickX,
+                setDefault(robot.drive.fieldCentric(
+                        () -> -gamepad1.leftStickY,
+                        () -> -gamepad1.leftStickX,
                         () -> -gamepad1.rightStickX
-                );
+                ));
             } else {
-                robot.drive.robotCentric(
-                        () -> gamepad1.leftStickY,
-                        () -> gamepad1.leftStickX,
+                setDefault(robot.drive.robotCentric(
+                        () -> -gamepad1.leftStickY,
+                        () -> -gamepad1.leftStickX,
                         () -> -gamepad1.rightStickX
-                );
+                ));
             }
         }
     }
