@@ -25,9 +25,9 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     protected void onInitialize() {
         super.onInitialize();
 
-        display.show("Pos X", () -> robot.follower.pose().x());
-        display.show("Pos Y", () -> robot.follower.pose().y());
-        display.show("Heading", () -> robot.follower.pose().heading());
+        display.show("Pos X", () -> robot.getPose().x());
+        display.show("Pos Y", () -> robot.getPose().y());
+        display.show("Heading", () -> robot.getPose().heading());
     }
 
     @Override

@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
 
 
 public class Chip extends PedroRobot {
-    Follower follower;
     SmartServo cameraServo;
     VisionController visionController;
     SmartLimelight3A limelight;
@@ -24,7 +23,6 @@ public class Chip extends PedroRobot {
 
         Hub ch = hardware().controlHub(), xh = hardware().expansionHub();
 
-        follower = Constants.create(hardwareMap());
         cameraServo = hardware().controlHub().servo(Constants.cameraServo);
         visionController = new VisionController(hardware().limelight("limelight"), cameraServo);
 
