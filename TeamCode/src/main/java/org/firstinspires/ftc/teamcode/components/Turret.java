@@ -37,6 +37,8 @@ public class Turret {
             throw new IllegalArgumentException("yawMotor must not be null");
         }
 
+        yawMotor.resetEncoder();
+
         this.servo = servo;
         this.currentPoseSupplier = currentPoseSupplier;
         this.allianceSupplier = allianceSupplier;
