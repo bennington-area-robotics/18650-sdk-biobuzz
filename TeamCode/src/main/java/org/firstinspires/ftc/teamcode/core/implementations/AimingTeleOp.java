@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
@@ -9,6 +10,12 @@ import org.firstinspires.ftc.teamcode.utilities.Pose;
 public class AimingTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
+
+    Command robotFrameControl = robot.drive.robotCentric(
+            () -> -gamepad1.leftStickY,
+            () -> -gamepad1.leftStickX,
+            () -> -gamepad1.rightStickX
+    );
 
     @Override
     protected void onInitialize() {
@@ -23,18 +30,9 @@ public class AimingTeleOp extends RobotTeleOp<Chip> {
     protected void onRun() {
         super.onRun();
 
-        setDefault(robot.drive.robotCentric(
-                () -> -gamepad1.leftStickY,
-                () -> -gamepad1.leftStickX,
-                () -> -gamepad1.rightStickX
-        ));
+        setDefault(robotFrameControl);
 
         setDefault(robot.turret.autoAim());
-    }
-
-    @Override
-    protected Pose startPose() {
-        return new Pose(0,0,0);
     }
 
     @Override
@@ -56,11 +54,7 @@ public class AimingTeleOp extends RobotTeleOp<Chip> {
                         () -> -gamepad1.rightStickX
                 ));
             } else {
-                setDefault(robot.drive.robotCentric(
-                        () -> -gamepad1.leftStickY,
-                        () -> -gamepad1.leftStickX,
-                        () -> -gamepad1.rightStickX
-                ));
+                setDefault(robotFrameControl);
             }
         }
     }

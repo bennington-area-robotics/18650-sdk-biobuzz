@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 
@@ -8,6 +9,12 @@ import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 public class SimpleTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
+
+    Command robotFrameControl = robot.drive.robotCentric(
+            () -> -gamepad1.leftStickY,
+            () -> -gamepad1.leftStickX,
+            () -> -gamepad1.rightStickX
+    );
 
     @Override
     protected Alliance alliance() {
@@ -27,11 +34,7 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     protected void onRun() {
         super.onRun();
 
-        setDefault(robot.drive.robotCentric(
-                () -> gamepad1.leftStickX,
-                () -> gamepad1.leftStickY,
-                () -> gamepad1.rightStickX
-        ));
+        setDefault(robotFrameControl);
     }
 
     @Override
@@ -48,11 +51,7 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
                         () -> gamepad1.rightStickX
                 ));
             } else {
-                setDefault(robot.drive.robotCentric(
-                        () -> gamepad1.leftStickX,
-                        () -> gamepad1.leftStickY,
-                        () -> gamepad1.rightStickX
-                ));
+                setDefault(robotFrameControl);
             }
         }
     }
