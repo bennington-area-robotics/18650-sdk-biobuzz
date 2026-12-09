@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.components;
 
-import com.bylazar.configurables.annotations.Configurable;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.hardware.PositionControl;
@@ -16,7 +15,6 @@ import java.util.function.Supplier;
 
 import static org.firstinspires.ftc.teamcode.core.Alliance.BLUE;
 
-@Configurable
 public class Turret {
     PositionControl turretControl;
     SmartServo servo;
