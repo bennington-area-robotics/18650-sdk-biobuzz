@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.core.implementations.components;
 
 import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
 import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+import org.firstinspires.ftc.teamcode.hardware.limelight.LimelightResult;
 
 public class VisionController {
     private final SmartLimelight3A limelight;
@@ -33,6 +34,15 @@ public class VisionController {
     public CameraState getMode() {
         return state;
     }
+
+
+    public LimelightResult getBallResult() {
+        return limelight.getResult();
+    }
+
+//    public boolean isAudienceHiveUp() {
+//
+//    }
 
 
     public void update() {

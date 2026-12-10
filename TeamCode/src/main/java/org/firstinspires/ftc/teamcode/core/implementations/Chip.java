@@ -12,10 +12,9 @@ import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
 
 
 public class Chip extends PedroRobot {
-    SmartServo cameraServo;
-    VisionController visionController;
-    SmartLimelight3A limelight;
-    Turret turret;
+    public SmartServo cameraServo;
+    public VisionController visionController;
+    public Turret turret;
 
     protected Chip(RobotContext context) {
         super(context, Constants::create);
