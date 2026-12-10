@@ -1,14 +1,14 @@
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode.core.implementations.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.BlueAlliance;
 import org.firstinspires.ftc.teamcode.core.RedAlliance;
 import org.firstinspires.ftc.teamcode.core.RobotAuto;
+import org.firstinspires.ftc.teamcode.core.implementations.Chip;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 import static org.firstinspires.ftc.teamcode.commands.Commands.*;
-import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
 
 public class SoloFarAuto extends RobotAuto<Chip> {
 

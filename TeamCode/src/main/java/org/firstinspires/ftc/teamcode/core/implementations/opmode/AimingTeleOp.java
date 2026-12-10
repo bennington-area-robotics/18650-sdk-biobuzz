@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode.core.implementations.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
 import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import org.firstinspires.ftc.teamcode.core.implementations.Chip;
 
 @TeleOp(name = "1 - Aiming TeleOp")
 public class AimingTeleOp extends RobotTeleOp<Chip> {

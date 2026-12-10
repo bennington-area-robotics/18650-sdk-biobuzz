@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import com.pedropathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.components.Turret;
-import org.firstinspires.ftc.teamcode.components.VisionController;
+import org.firstinspires.ftc.teamcode.core.implementations.components.Turret;
+import org.firstinspires.ftc.teamcode.core.implementations.components.VisionController;
 import org.firstinspires.ftc.teamcode.core.PedroRobot;
 import org.firstinspires.ftc.teamcode.core.RobotContext;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
