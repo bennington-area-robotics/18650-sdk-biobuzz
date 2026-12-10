@@ -14,19 +14,21 @@ public abstract class LoadingZoneAuto extends RobotAuto<Chip> {
 
     @Override
     protected Pose startPose() {
-        return alliance().pick(new Pose(63, 63, 180), new Pose(-63, -63, 0));
+        return robot.fromRed(new Pose(63, 63, 180));
     }
 
     @Override
     protected Command routine() {
+        Command moveToFire = robot.drive.fromRed().lineTo(new Pose(48, 12, 180));
         Command fire = waitSeconds(2);
+        Command park = robot.drive.fromRed().lineTo(new Pose(48, 61, 180));
 
         return race(
                 forever(robot.turret.autoAim()),
                 sequence(
-                        robot.drive.fromRed().lineTo(new Pose(48, 61, 180)), // Move to fire
+                        moveToFire,
                         fire,
-                        robot.drive.fromRed().lineTo(new Pose(48, 16, 180)) // Park
+                        park
                 )
         );
     }

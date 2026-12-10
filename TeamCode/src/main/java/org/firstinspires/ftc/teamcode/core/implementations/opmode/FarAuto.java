@@ -14,7 +14,7 @@ public abstract class FarAuto extends RobotAuto<Chip> {
 
     @Override
     protected Pose startPose() {
-        return alliance().pick(new Pose(48, -63, 180), new Pose(-48, 63, 0));
+        return robot.fromRed(new Pose(-48, 63, 0));
     }
 
     @Override
