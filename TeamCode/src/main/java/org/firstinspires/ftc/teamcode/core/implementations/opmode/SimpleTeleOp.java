@@ -11,11 +11,7 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
 
-    Command robotFrameControl = robot.drive.robotCentric(
-            () -> -gamepad1.leftStickY,
-            () -> -gamepad1.leftStickX,
-            () -> -gamepad1.rightStickX
-    );
+    Command robotFrameControl;
 
     @Override
     protected Alliance alliance() {
@@ -25,6 +21,12 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     @Override
     protected void onInitialize() {
         super.onInitialize();
+
+        robotFrameControl = robot.drive.robotCentric(
+                () -> -gamepad1.leftStickY,
+                () -> -gamepad1.leftStickX,
+                () -> -gamepad1.rightStickX
+        );
 
         display.show("Pos X", () -> robot.getPose().x());
         display.show("Pos Y", () -> robot.getPose().y());
@@ -47,9 +49,9 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
 
             if (fieldCentric) {
                 setDefault(robot.drive.fieldCentric(
-                        () -> gamepad1.leftStickX,
-                        () -> gamepad1.leftStickY,
-                        () -> gamepad1.rightStickX
+                        () -> -gamepad1.leftStickY,
+                        () -> -gamepad1.leftStickX,
+                        () -> -gamepad1.rightStickX
                 ));
             } else {
                 setDefault(robotFrameControl);

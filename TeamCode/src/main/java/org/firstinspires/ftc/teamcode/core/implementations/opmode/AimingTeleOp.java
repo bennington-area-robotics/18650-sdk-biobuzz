@@ -11,15 +11,17 @@ public class AimingTeleOp extends RobotTeleOp<Chip> {
 
     private boolean fieldCentric = false;
 
-    Command robotFrameControl = robot.drive.robotCentric(
-            () -> -gamepad1.leftStickY,
-            () -> -gamepad1.leftStickX,
-            () -> -gamepad1.rightStickX
-    );
+    Command robotFrameControl;
 
     @Override
     protected void onInitialize() {
         super.onInitialize();
+
+        robotFrameControl = robot.drive.robotCentric(
+                () -> -gamepad1.leftStickY,
+                () -> -gamepad1.leftStickX,
+                () -> -gamepad1.rightStickX
+        );
 
         display.show("Pos X", () -> robot.getPose().x());
         display.show("Pos Y", () -> robot.getPose().y());
