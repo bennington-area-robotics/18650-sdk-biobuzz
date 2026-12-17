@@ -1,10 +1,11 @@
-package org.firstinspires.ftc.teamcode.core.implementations.opmode;
+package org.firstinspires.ftc.teamcode.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.Alliance;
+import dev.cjomaa.hww.core.MatchStateConfig;
 import dev.cjomaa.hww.core.RobotTeleOp;
-import org.firstinspires.ftc.teamcode.core.implementations.Chip;
+import org.firstinspires.ftc.teamcode.Chip;
 
 @TeleOp(name = "2 - Simple TeleOp")
 public class SimpleTeleOp extends RobotTeleOp<Chip> {
@@ -12,6 +13,11 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     private boolean fieldCentric = false;
 
     Command robotFrameControl;
+
+    @Override
+    protected MatchStateConfig<Chip> matchStateConfig() {
+        return Chip.MATCH;
+    }
 
     @Override
     protected Alliance alliance() {

@@ -1,16 +1,22 @@
-package org.firstinspires.ftc.teamcode.core.implementations.opmode;
+package org.firstinspires.ftc.teamcode.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.BlueAlliance;
+import dev.cjomaa.hww.core.MatchStateConfig;
 import dev.cjomaa.hww.core.RedAlliance;
 import dev.cjomaa.hww.core.RobotAuto;
-import org.firstinspires.ftc.teamcode.core.implementations.Chip;
+import org.firstinspires.ftc.teamcode.Chip;
 import dev.cjomaa.hww.utilities.Pose;
 
 import static dev.cjomaa.hww.commands.Commands.*;
 
 public abstract class FarAuto extends RobotAuto<Chip> {
+
+    @Override
+    protected MatchStateConfig<Chip> matchStateConfig() {
+        return Chip.MATCH;
+    }
 
     @Override
     protected Pose startPose() {
