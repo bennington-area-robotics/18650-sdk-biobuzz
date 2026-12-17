@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.core.implementations.components;
+package org.firstinspires.ftc.teamcode.components;
 
 import dev.cjomaa.hww.hardware.SmartLimelight3A;
 import dev.cjomaa.hww.hardware.SmartServo;

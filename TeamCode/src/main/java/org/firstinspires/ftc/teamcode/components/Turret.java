@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.core.implementations.components;
+package org.firstinspires.ftc.teamcode.components;
 
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.Alliance;
