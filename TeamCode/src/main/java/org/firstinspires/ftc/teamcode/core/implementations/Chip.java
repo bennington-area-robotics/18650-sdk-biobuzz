@@ -2,13 +2,12 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import org.firstinspires.ftc.teamcode.core.implementations.components.Turret;
 import org.firstinspires.ftc.teamcode.core.implementations.components.VisionController;
-import org.firstinspires.ftc.teamcode.core.PedroRobot;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
-import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.hardware.Hub;
-import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
+import dev.cjomaa.hww.core.PedroRobot;
+import dev.cjomaa.hww.core.RobotContext;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import dev.cjomaa.hww.hardware.Hub;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.utilities.FieldSymmetry;
 
 
 public class Chip extends PedroRobot {

@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.core.implementations.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.Alliance;
-import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.Alliance;
+import dev.cjomaa.hww.core.RobotTeleOp;
 import org.firstinspires.ftc.teamcode.core.implementations.Chip;
 
 @TeleOp(name = "1 - Aiming TeleOp")

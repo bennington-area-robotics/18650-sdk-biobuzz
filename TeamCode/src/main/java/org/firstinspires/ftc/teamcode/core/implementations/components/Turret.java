@@ -1,19 +1,19 @@
 package org.firstinspires.ftc.teamcode.core.implementations.components;
 
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.Alliance;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.hardware.Travel;
-import org.firstinspires.ftc.teamcode.hardware.controllers.Feedforward;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.rev.Rev;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.Alliance;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.SmartMotor;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.hardware.Travel;
+import dev.cjomaa.hww.hardware.controllers.Feedforward;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.rev.Rev;
+import dev.cjomaa.hww.utilities.Pose;
 
 import java.util.function.Supplier;
 
-import static org.firstinspires.ftc.teamcode.core.Alliance.BLUE;
+import static dev.cjomaa.hww.core.Alliance.BLUE;
 
 public class Turret {
     PositionControl turretControl;

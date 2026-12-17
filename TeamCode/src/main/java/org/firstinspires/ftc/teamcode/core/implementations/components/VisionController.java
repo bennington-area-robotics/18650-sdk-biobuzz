@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.core.implementations.components;
 
-import org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.hardware.limelight.LimelightResult;
+import dev.cjomaa.hww.hardware.SmartLimelight3A;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.hardware.limelight.LimelightResult;
 
 public class VisionController {
     private final SmartLimelight3A limelight;

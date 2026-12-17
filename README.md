@@ -1,111 +1,56 @@
-# HWW
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.svg">
+    <img src="docs/assets/readme/hero-light.svg" width="830" alt="HWW: Hardware Wrapper">
+  </picture>
+</p>
 
-A hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) (11.2.0).
+<p align="center">
+  <b>Team 18650’s Java framework for the <a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController">FTC&nbsp;SDK</a>.</b>
+</p>
 
-## Usage
+<p align="center">
+  <a href="https://callamj.github.io/hww/"><b>Documentation</b></a> &nbsp;·&nbsp;
+  <a href="https://callamj.github.io/hww/#quickstarts">Quickstarts</a> &nbsp;·&nbsp;
+  <a href="https://callamj.github.io/hww/reference/">API reference</a>
+  <br><br>
+</p>
 
-Extend `TeleOpCore` for a teleop (or `OpModeCore` for anything without gamepads). It creates `hardware` and `display`, refreshes the caches every loop and closes everything when the OpMode ends.
+<p align="center">
+  <img src="docs/assets/readme/score.gif" width="596" alt="An animation rewrites a 54-line FTC SDK teleop in four steps. First the class extends TeleOpCore: init and loop become onInitialize and onTick, hardware finds the devices, and gamepad2.yPressed() replaces the press saved at the top of the loop. Then hubPositionControl() replaces the RUN_TO_POSITION setup and the tick constants, so the lift takes inches. Then a sequence of four commands replaces the switch statement and its four states. Last, the enum, the state field and the timer are deleted. 31 lines of HWW code remain.">
+</p>
 
-```java
-@TeleOp(name = "Example")
-public class ExampleOpMode extends TeleOpCore {
-    private SmartMotor intake;
-    private SmartServo claw;
+<h2 align="center">I've got 99 Lines but config names ain't one...</h2>
 
-    @Override
-    protected void onInitialize() {
-        intake = hardware.motor("intake");       // by config name
-        claw = hardware.controlHub().servo(0);   // by hub port, no config needed
+[`MyRobot.java`](docs/examples/MyRobot.java) controls a robot with a lift, a claw and a Pedro Pathing drivetrain, all with just 99 lines of code outside of Pedro configuration. 
+No configuration is necessary on the control hub for the lift and claw, since it can reference ports directly.
 
-        display.show("Intake position", intake::getPosition);
-    }
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/anatomy-dark.svg">
+    <img src="docs/assets/readme/anatomy-light.svg" width="830" alt="MyRobot.java devotes 18 lines to the package and imports, 35 to the robot, 14 to autonomous, 23 to teleop and 9 to opmode registration.">
+  </picture>
+</p>
 
-    @Override
-    protected void onTick() {
-        intake.setPower(gamepad1.rightTrigger);
-        if (gamepad1.aPressed()) claw.setPosition(1);
-        if (gamepad1.bPressed()) claw.setPosition(0);
-    }
-}
-```
+<p align="center">
+  <img src="docs/assets/readme/ports.png" width="596" alt="Lines 29 to 36 of MyRobot.java. The claw is hardware().controlHub().servo(2) and the lift starts from hardware().expansionHub().motor(0), so each is found by the hub port it is plugged into."><br>
+  <em>MyRobot finds its hardware by hub port; no robot configuration is necessary.</em>
+</p>
 
-INIT runs `onInitialize()` once, then `onInitLoop()` each loop. You can schedule commands and move mechanisms in either hook. A command in progress continues across START.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/field-dark.svg">
+    <img src="docs/assets/readme/field-light.svg" width="596" alt="Top view of the field. The red path runs through the poses written in the routine. The blue path is its mirror image across the line y = 0, drawn as a reflection that fades away from that line on a blue wash.">
+  </picture><br>
+  <em>MyRobot’s autonomous routine only defines the red path. HWW mirrors it for blue based on the defined field symmetry.</em>
+</p>
 
-START runs `onRun()`, then `onTick()` each loop. Default commands and an auto's `routine()` begin at START. Keep hooks short and use commands to wait for a time or condition. Teleops read sticks and button presses through `gamepad1` and `gamepad2`, get devices from `hardware`, and send telemetry through `display`.
+## Get started
 
-For a robot shared by several opmodes, write its mechanisms once in a `Robot` and name it in each opmode. This lift uses a 312 RPM Yellow Jacket driving a 1.5-inch-diameter spool directly, with one inch of lift travel per inch of cable. Use your motor, measured spool diameter, and actual lift travel per revolution. Tune the gain and arrival tolerance on your mechanism.
+1. [Fork HWW](https://github.com/CallamJ/hww/fork) and clone your fork.
+2. Open the project in Android Studio Ladybug (2024.2) or later.
+3. [Write your first teleop](https://callamj.github.io/hww/getting-started/) in `TeamCode`.
 
-`Constants::create` builds the Pedro follower for four mecanum motors and a goBILDA Pinpoint. Set the device names, motor directions, odometry pod settings, and drive tuning for your robot in [Constants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drive/pedroPathing/Constants.java).
-
-```java
-public class Chip extends PedroRobot {                           // Robot, if you don't drive with Pedro
-    public final PositionControl lift;
-    public Chip(RobotContext context) {
-        super(context, Constants::create);
-        lift = hardware().expansionHub().motor(0).positionControl()
-                .unitsPerTick(GoBilda.yellowJacket(312).spool(1.5, DistanceUnit.INCH).inchesPerTick())
-                .controller(PID.builder().kP(0.12).build())
-                .tolerance(0.25)     // inches
-                .build();
-        lift.resetPosition(0);      // this example starts with the lift fully lowered
-    }
-    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // this season's field
-    @Override protected double redDriverHeading() { return 90; }                          // red's drivers face +y
-}
-```
-
-In `MainTeleOp.java`, set up driver control and calibrate field-centric forward during init.
-
-```java
-public abstract class MainTeleOp extends RobotTeleOp<Chip> {
-    @Override protected void onInitialize() {                    // your controls: forward, left, counter-clockwise
-        setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
-    }
-    @Override protected void onInitLoop() {
-        // Face the robot away from the driver, then press Options to set field-centric forward.
-        if (gamepad1.optionPressed()) robot.drive.resetHeading();
-    }
-    @Override protected void onTick() {
-        if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28));   // inches above the bottom
-    }
-
-    @TeleOp(name = "Red TeleOp")  public static class Red extends MainTeleOp implements RedAlliance {}    // one line per alliance
-    @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
-}
-```
-
-In `FarAuto.java`, build one routine for both alliances.
-
-```java
-public abstract class FarAuto extends RobotAuto<Chip> {          // one routine, poses written for red...
-    static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45),
-            BACK_OFF = new Pose(-36, 24, 45), PARK = new Pose(-12, 48, 90);
-    @Override protected Pose startPose() { return robot.fromRed(START); }
-    @Override protected Command routine() {
-        return Commands.sequence(
-                robot.drive.fromRed().lineTo(SCORING),
-                robot.lift.moveTo(28),
-                robot.drive.fromRed().lineTo(BACK_OFF).curveTo(PARK, new Pose(-36, 48)));   // curves via a control point
-    }
-
-    @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}      // ...and one line per alliance
-    @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
-}
-```
-
-Write the waypoints for red. In the blue opmode, `fromRed()` maps them using the robot’s `fieldSymmetry()`. The sequence drives to `SCORING`, waits for the lift to reach 28 inches within its tolerance, then follows the path through `BACK_OFF` to `PARK`.
-
-## Layout
-
-Everything is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
-
-| Folder | Contents |
-| --- | --- |
-| `core/` | OpMode base classes |
-| `core/implementations/` | OpModes that use the wrapper (write your code here!) |
-| `commands/` | Commands and the scheduler, for autos and button macros |
-| `hardware/` | Hardware wrappers, mechanism control, gearing and vendor parts |
-
-## Build
-
-Use Android Studio Ladybug (2024.2) or later. The shared run configs are **TeamCode**, which installs the full app, and **Deploy Sloth**, which hot-reloads changes after the first install. To build from the command line, run `./gradlew :TeamCode:assembleDebug`.
+<p align="center">
+  <sub>Built on <a href="LICENSE-FIRST">FTC SDK 12.0.0</a> and Pedro Pathing 3 · <a href="LICENSE">MIT License</a> · <a href="NOTICE">License scope</a></sub>
+</p>
