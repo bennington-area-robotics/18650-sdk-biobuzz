@@ -19,6 +19,7 @@ public class Chip extends PedroRobot {
     public static final MatchStateConfig<Chip> MATCH =
             MatchStateConfig.builder(Chip.class)
                     .pose()
+                    .position("Yaw Motor", (chip) -> chip.turret.getTurretControl())
                     .build();
 
     protected Chip(RobotContext context) {

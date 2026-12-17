@@ -58,7 +58,11 @@ public class Turret {
     public boolean isBusy() {
         return turretControl.isBusy();
     }
-    
+
+    public PositionControl getTurretControl() {
+        return turretControl;
+    }
+
     public Command autoAim() {
         return Command.build().onUpdate(() -> {
             Pose currentPose = currentPoseSupplier.get();
