@@ -21,6 +21,9 @@ public class Constants {
         cameraServo = 2,
         pitchServo = 0,
         yawMotor = 1,
+        fireGate = 2,
+        launchMotor = 3,
+        flowerRamp = 4,
         collectorMotor = 0;
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {

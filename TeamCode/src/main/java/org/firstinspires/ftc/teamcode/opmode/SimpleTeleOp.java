@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.commands.Commands;
 import dev.cjomaa.hww.core.Alliance;
 import dev.cjomaa.hww.core.MatchStateConfig;
 import dev.cjomaa.hww.core.RobotTeleOp;
@@ -50,7 +51,7 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     protected void onTick() {
         super.onTick();
 
-        if (gamepad1.aPressed()) {
+        if (gamepad1.startPressed()) {
             fieldCentric = !fieldCentric;
 
             if (fieldCentric) {
@@ -62,6 +63,20 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
             } else {
                 setDefault(robotFrameControl);
             }
+        }
+
+        if (gamepad1.aPressed()) {
+            if (isScheduled(robot.manualIntake)) cancel(robot.manualIntake);
+            else schedule(robot.manualIntake);
+        }
+
+        if (gamepad1.bPressed()) {
+            if (isScheduled(robot.manualOuttake)) cancel(robot.manualOuttake);
+            else schedule(robot.manualOuttake);
+        }
+
+        if (gamepad1.xPressed()) {
+            schedule(robot.fireCommand);
         }
     }
 }

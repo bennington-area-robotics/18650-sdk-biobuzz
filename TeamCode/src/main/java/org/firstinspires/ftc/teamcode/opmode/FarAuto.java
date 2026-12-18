@@ -27,7 +27,6 @@ public abstract class FarAuto extends RobotAuto<Chip> {
     protected Command routine() {
 
         Command approachFiring = robot.drive.fromRed().lineTo(new Pose(-56, 12, 0));
-        Command fire = waitSeconds(2);
         Command approachPark = robot.drive.fromRed().lineTo(new Pose(-48, 50, 0));
         Command park = robot.drive.fromRed().lineTo(new Pose(24, 61, 0));
 
@@ -35,7 +34,7 @@ public abstract class FarAuto extends RobotAuto<Chip> {
                 forever(robot.turret.autoAim()),
                 sequence(
                     approachFiring,
-                    fire,
+                    robot.fireCommand,
                     approachPark,
                     park
                 )
