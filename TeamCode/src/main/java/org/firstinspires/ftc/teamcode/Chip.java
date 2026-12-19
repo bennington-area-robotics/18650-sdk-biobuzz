@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.commands.Commands;
 import dev.cjomaa.hww.core.Alliance;
@@ -11,6 +12,8 @@ import dev.cjomaa.hww.hardware.controllers.Feedforward;
 import dev.cjomaa.hww.hardware.controllers.PID;
 import dev.cjomaa.hww.hardware.controllers.VelocityPID;
 import dev.cjomaa.hww.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.hardware.rev.Rev;
+import dev.cjomaa.hww.utilities.Direction;
 import dev.cjomaa.hww.utilities.FieldSymmetry;
 import dev.cjomaa.hww.utilities.Pose;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -19,11 +22,11 @@ import static dev.cjomaa.hww.core.Alliance.BLUE;
 
 
 public class Chip extends PedroRobot {
-    public SmartServo cameraServo;
+    public SmartMotor feederMotor;
     public SmartMotor collectorMotor;
-    public SmartServo fireGate;
+    //public SmartServo fireGate;
     public VelocityControl launcherControl;
-    public SmartServo flowerRamp;
+    //public SmartServo flowerRamp;
     //public VisionController visionController;
     public Turret turret;
 
@@ -38,50 +41,56 @@ public class Chip extends PedroRobot {
 
         Hub ch = hardware().controlHub(), xh = hardware().expansionHub();
 
-        cameraServo = hardware().controlHub().servo(Constants.cameraServo);
+        //cameraServo = hardware().controlHub().servo(Constants.cameraServo);
         //visionController = new VisionController(hardware().limelight("limelight"), cameraServo);
 
         turret = new Turret(xh.motor(Constants.yawMotor), ch.servo(Constants.pitchServo));
 
-        flowerRamp = xh.servo(Constants.flowerRamp);
+        feederMotor = xh.motor(Constants.feederMotor);
 
         launcherControl = xh.motor(Constants.launchMotor).velocityControl()
                 .unitsPerTick(GoBilda.yellowJacket(6000).rpmPerTick())
                 .controller(VelocityPID.builder()
-                        .kP(0.00015)
-                        .kV(0.0006667)
+                        .kP(0.0000)
+                        .kV(0.00021)
                         .kS(0.02)
                         .build()
                 )
-                .tolerance(100)
+                .tolerance(200)
                 .build();
 
         collectorMotor = xh.motor(Constants.collectorMotor);
-        fireGate = xh.servo(Constants.fireGate);
+        collectorMotor.setDirection(Direction.REVERSE);
+
+        fireCommand = Commands.sequence(
+                launcherControl.spinUpTo(1500),
+                Commands.instant(() -> {
+                    display().log.info("Firing");
+                    collectorMotor.setPower(1);
+                    feederMotor.setPower(1);
+                }).requires(collectorMotor),
+                Commands.waitSeconds(2),
+                Commands.instant(() -> {
+                    collectorMotor.setPower(0);
+                    feederMotor.setPower(0);
+                    launcherControl.stop();
+                })
+        );
+        manualOuttake = Command.build()
+                .onStart(() -> collectorMotor.setPower(-1))
+                .onEnd(interrupted -> collectorMotor.setPower(0))
+                .requires(collectorMotor);
+        manualIntake = Command.build()
+                .onStart(() -> collectorMotor.setPower(1))
+                .onEnd(interrupted -> collectorMotor.setPower(0))
+                .requires(collectorMotor);
     }
 
-    public Command manualIntake = Command.build()
-            .onStart(() -> collectorMotor.setPower(0.5))
-            .onEnd(interrupted -> collectorMotor.setPower(0))
-            .requires(collectorMotor);
+    public Command manualIntake;
 
-    public Command manualOuttake = Command.build()
-            .onStart(() -> collectorMotor.setPower(-0.5))
-            .onEnd(interrupted -> collectorMotor.setPower(0))
-            .requires(collectorMotor);
+    public Command manualOuttake;
 
-    public Command fireCommand = Commands.sequence(
-            launcherControl.spinUpTo(1500),
-            Commands.run(() -> {
-                collectorMotor.setPower(1);
-                fireGate.setPosition(1); // Open
-            }).requires(collectorMotor),
-            Commands.waitSeconds(2),
-            Commands.run(() -> {
-                collectorMotor.setPower(0);
-                fireGate.setPosition(0); // Close
-            })
-    );
+    public Command fireCommand;
 
     protected Pose getTargetHive(Pose currentPose, Alliance allianceColor) {
         Pose negRedHive = new Pose(-22, 14),
@@ -111,9 +120,9 @@ public class Chip extends PedroRobot {
         PositionControl turretControl;
         SmartServo servo;
 
-        private final float kP = 0.01f, kI = 0, kD = 0.02f, kF = 0;
-        private final double minAngle = -360;
-        private final double maxAngle = 360;
+        private final float kP = 0.04f, kI = 0, kD = 0.00f, kF = 0.00f;
+        private final double minAngle = -10;
+        private final double maxAngle = 80;
 
 
 
@@ -125,9 +134,10 @@ public class Chip extends PedroRobot {
             yawMotor.resetEncoder();
 
             this.servo = servo;
+            yawMotor.setDirection(Direction.REVERSE);
 
             this.turretControl = yawMotor.positionControl()
-                    .unitsPerTick(GoBilda.yellowJacket(312)
+                    .unitsPerTick(Rev.coreHex()
                             .gearbox(2.75)
                             .degreesPerTick())
                     .controller(PID.builder()
@@ -155,14 +165,19 @@ public class Chip extends PedroRobot {
                 Pose currentPose = getPose();
                 Pose targetPose = getTargetHive(currentPose, getAlliance());
 
-                double bearing = targetPose.bearingTo(currentPose);
-                double distance = targetPose.distanceTo2D(currentPose);
+                double relativeX = targetPose.x() - currentPose.x();
+                double relativeY = targetPose.y() - currentPose.y();
 
-                double pitch = Math.toDegrees(Math.atan2(60,distance));
+                double bearing = Math.toDegrees(Math.atan2(relativeX, relativeY));
+
+                double distance = Math.sqrt(Math.pow(relativeX, 2) + Math.pow(relativeY, 2));
+
+                double pitch = Math.toDegrees(Math.atan2(60, distance));
+                double yaw = bearing - 90 + currentPose.heading();
 
                 float degreesPerPitch = 270;
-                servo.setPosition(0.5 + pitch/degreesPerPitch);
-                turretControl.setTarget(bearing);
+                servo.setPosition(0.5 + pitch / degreesPerPitch);
+                turretControl.setTarget(yaw);
             }).requires(this);
         }
     }

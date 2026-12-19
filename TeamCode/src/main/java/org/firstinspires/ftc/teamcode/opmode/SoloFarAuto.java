@@ -28,14 +28,14 @@ public class SoloFarAuto extends RobotAuto<Chip> {
 
         Command step1 = robot.drive.fromBlue().lineTo(new Pose(56, -12, 180));
 
-        Command flowerCollect = race(
-                forever(robot.manualIntake),
-                sequence(
-                    run(() -> robot.flowerRamp.setPosition(1)),
-                    waitSeconds(3),
-                    run(() -> robot.flowerRamp.setPosition(0))
-                )
-        );
+//        Command flowerCollect = race(
+//                forever(robot.manualIntake),
+//                sequence(
+//                    run(() -> robot.flowerRamp.setPosition(1)),
+//                    waitSeconds(3),
+//                    run(() -> robot.flowerRamp.setPosition(0))
+//                )
+//        );
 
         Command garden1 = robot.drive.fromBlue().lineTo(new Pose(61,-52, 335));
         Command garden2 = robot.drive.fromBlue().lineTo(new Pose(61,-61, 335));

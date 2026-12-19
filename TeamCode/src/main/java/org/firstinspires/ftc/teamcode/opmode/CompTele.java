@@ -5,6 +5,8 @@ import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.*;
 import org.firstinspires.ftc.teamcode.Chip;
 
+import java.util.concurrent.ThreadPoolExecutor;
+
 public abstract class CompTele extends RobotTeleOp<Chip> {
 	private boolean fieldCentric = false;
 
@@ -13,11 +15,6 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 	@Override
 	protected MatchStateConfig<Chip> matchStateConfig() {
 		return Chip.MATCH;
-	}
-
-	@Override
-	protected Alliance alliance() {
-		return Alliance.RED;
 	}
 
 	@Override
@@ -33,6 +30,12 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 		display.show("Pos X", () -> robot.getPose().x());
 		display.show("Pos Y", () -> robot.getPose().y());
 		display.show("Heading", () -> robot.getPose().heading());
+		display.show("Launcher Velocity", () -> robot.launcherControl.getVelocity());
+		display.show("Launcher Target Velocity", () -> robot.launcherControl.getCommandedVelocity());
+		display.show("Launcher Power", () -> robot.launcherControl.getPower());
+		display.show("Turret Power", () -> robot.turret.getTurretControl().getPower());
+		display.show("Turret Position", () -> robot.turret.getTurretControl().getPosition());
+		display.show("Turret Target Position", () -> robot.turret.getTurretControl().getTarget());
 	}
 
 	@Override
@@ -74,13 +77,6 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 
 		if (gamepad1.xPressed()) {
 			schedule(robot.fireCommand);
-		}
-
-		if (gamepad1.yPressed()) {
-			robot.flowerRamp.setPosition(1);
-		}
-		if (gamepad1.yReleased()) {
-			robot.flowerRamp.setPosition(0);
 		}
 	}
 
