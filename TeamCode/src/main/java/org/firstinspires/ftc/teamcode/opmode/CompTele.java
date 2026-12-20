@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.*;
 import org.firstinspires.ftc.teamcode.Chip;
@@ -11,6 +12,8 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 	private boolean fieldCentric = false;
 
 	Command robotFrameControl;
+
+	ElapsedTime timer = new ElapsedTime();
 
 	@Override
 	protected MatchStateConfig<Chip> matchStateConfig() {
@@ -36,6 +39,8 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 		display.show("Turret Power", () -> robot.turret.getTurretControl().getPower());
 		display.show("Turret Position", () -> robot.turret.getTurretControl().getPosition());
 		display.show("Turret Target Position", () -> robot.turret.getTurretControl().getTarget());
+
+		display.show("Tick Time", timer::milliseconds);
 	}
 
 	@Override
@@ -78,6 +83,12 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 		if (gamepad1.xPressed()) {
 			schedule(robot.fireCommand);
 		}
+
+		if (gamepad1.leftBumperPressed()) {
+			robot.autoAimToggle = !robot.autoAimToggle;
+		}
+
+		timer.reset();
 	}
 
 	@TeleOp(name = "0 - Red Comp TeleOp")

@@ -55,8 +55,9 @@ public class SoloFarAuto extends RobotAuto<Chip> {
 
 
         return race(
-                forever(robot.turret.autoAim()),
+                //forever(robot.turret.autoAim()),
                 sequence(
+                        robot.resetTurretCommand,
                         step1,
                         robot.fireCommand,
                         approachGarden,

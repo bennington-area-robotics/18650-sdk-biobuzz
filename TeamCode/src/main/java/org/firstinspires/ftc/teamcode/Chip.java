@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.commands.Commands;
+import dev.cjomaa.hww.commands.IfBusy;
 import dev.cjomaa.hww.core.Alliance;
 import dev.cjomaa.hww.core.MatchStateConfig;
 import dev.cjomaa.hww.core.PedroRobot;
@@ -30,6 +31,8 @@ public class Chip extends PedroRobot {
     //public VisionController visionController;
     public Turret turret;
 
+    public boolean autoAimToggle = true;
+
     public static final MatchStateConfig<Chip> MATCH =
             MatchStateConfig.builder(Chip.class)
                     .pose()
@@ -51,11 +54,12 @@ public class Chip extends PedroRobot {
         launcherControl = xh.motor(Constants.launchMotor).velocityControl()
                 .unitsPerTick(GoBilda.yellowJacket(6000).rpmPerTick())
                 .controller(VelocityPID.builder()
-                        .kP(0.0000)
-                        .kV(0.00021)
+                        .kP(0.0001)
+                        .kV(0.00023)
                         .kS(0.02)
                         .build()
                 )
+                .referenceVoltage(12.17)
                 .tolerance(200)
                 .build();
 
@@ -63,7 +67,7 @@ public class Chip extends PedroRobot {
         collectorMotor.setDirection(Direction.REVERSE);
 
         fireCommand = Commands.sequence(
-                launcherControl.spinUpTo(1500),
+                launcherControl.spinUpTo(4000),
                 Commands.instant(() -> {
                     display().log.info("Firing");
                     collectorMotor.setPower(1);
@@ -75,7 +79,10 @@ public class Chip extends PedroRobot {
                     feederMotor.setPower(0);
                     launcherControl.stop();
                 })
-        );
+        ).ifBusy(IfBusy.SKIP);
+        resetTurretCommand = Commands.instant(() -> {
+            turret.resetEncoder();
+        });
         manualOuttake = Command.build()
                 .onStart(() -> collectorMotor.setPower(-1))
                 .onEnd(interrupted -> collectorMotor.setPower(0))
@@ -92,13 +99,15 @@ public class Chip extends PedroRobot {
 
     public Command fireCommand;
 
+    public Command resetTurretCommand;
+
     protected Pose getTargetHive(Pose currentPose, Alliance allianceColor) {
         Pose negRedHive = new Pose(-22, 14),
                 posRedHive = new Pose(22, 14),
                 negBlueHive = new Pose(-22, -14),
                 posBlueHive = new Pose(22, -14);
 
-        if (currentPose.x() > 0) {
+        if (currentPose.x() < 0) {
             return allianceColor == BLUE? posBlueHive : posRedHive;
         } else {
             return allianceColor == BLUE ? negBlueHive : negRedHive;
@@ -119,6 +128,7 @@ public class Chip extends PedroRobot {
     public class Turret {
         PositionControl turretControl;
         SmartServo servo;
+        SmartMotor yawMotor;
 
         private final float kP = 0.04f, kI = 0, kD = 0.00f, kF = 0.00f;
         private final double minAngle = -10;
@@ -131,9 +141,10 @@ public class Chip extends PedroRobot {
                 throw new IllegalArgumentException("yawMotor must not be null");
             }
 
-            yawMotor.resetEncoder();
+            //yawMotor.resetEncoder();
 
             this.servo = servo;
+            this.yawMotor = yawMotor;
             yawMotor.setDirection(Direction.REVERSE);
 
             this.turretControl = yawMotor.positionControl()
@@ -160,6 +171,10 @@ public class Chip extends PedroRobot {
             return turretControl;
         }
 
+        public void resetEncoder() {
+            yawMotor.resetEncoder();
+        }
+
         public Command autoAim() {
             return Command.build().onUpdate(() -> {
                 Pose currentPose = getPose();
@@ -173,11 +188,15 @@ public class Chip extends PedroRobot {
                 double distance = Math.sqrt(Math.pow(relativeX, 2) + Math.pow(relativeY, 2));
 
                 double pitch = Math.toDegrees(Math.atan2(60, distance));
-                double yaw = bearing - 90 + currentPose.heading();
+                double yaw = bearing + currentPose.heading();
 
                 float degreesPerPitch = 270;
-                servo.setPosition(0.5 + pitch / degreesPerPitch);
-                turretControl.setTarget(yaw);
+                if (autoAimToggle) {
+                    servo.setPosition(0.5 + pitch / degreesPerPitch);
+                    turretControl.setTarget(yaw);
+                } else {
+                    turretControl.setTarget(0);
+                }
             }).requires(this);
         }
     }
