@@ -16,11 +16,6 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 	ElapsedTime timer = new ElapsedTime();
 
 	@Override
-	protected MatchStateConfig<Chip> matchStateConfig() {
-		return Chip.MATCH;
-	}
-
-	@Override
 	protected void onInitialize() {
 		super.onInitialize();
 
@@ -92,8 +87,25 @@ public abstract class CompTele extends RobotTeleOp<Chip> {
 	}
 
 	@TeleOp(name = "0 - Red Comp TeleOp")
-	public static class RedCompTele extends CompTele implements RedAlliance {}
+	public static class RedCompTele extends CompTele implements RedAlliance {
+		@Override
+		protected MatchStateConfig<Chip> matchStateConfig() {
+			return Chip.MATCH;
+		}
+	}
 
 	@TeleOp(name = "0 - Blue Comp Tele")
-	public static class BlueCompTele extends CompTele implements BlueAlliance {}
+	public static class BlueCompTele extends CompTele implements BlueAlliance {
+		@Override
+		protected MatchStateConfig<Chip> matchStateConfig() {
+			return Chip.MATCH;
+		}
+	}
+
+
+	@TeleOp(name = "1 - Red Test TeleOp")
+	public static class RedTestTele extends CompTele implements RedAlliance {}
+
+	@TeleOp(name = "1 - Blue Test Tele")
+	public static class BlueTestTele extends CompTele implements BlueAlliance {}
 }

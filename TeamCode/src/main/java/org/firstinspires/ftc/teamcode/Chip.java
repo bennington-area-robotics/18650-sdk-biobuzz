@@ -68,21 +68,19 @@ public class Chip extends PedroRobot {
 
         fireCommand = Commands.sequence(
                 launcherControl.spinUpTo(4000),
-                Commands.instant(() -> {
+                Commands.run(() -> {
                     display().log.info("Firing");
                     collectorMotor.setPower(1);
                     feederMotor.setPower(1);
                 }).requires(collectorMotor),
                 Commands.waitSeconds(2),
-                Commands.instant(() -> {
+                () -> {
                     collectorMotor.setPower(0);
                     feederMotor.setPower(0);
                     launcherControl.stop();
-                })
+                }
         ).ifBusy(IfBusy.SKIP);
-        resetTurretCommand = Commands.instant(() -> {
-            turret.resetEncoder();
-        });
+        resetTurretCommand = Commands.run(turret::resetEncoder);
         manualOuttake = Command.build()
                 .onStart(() -> collectorMotor.setPower(-1))
                 .onEnd(interrupted -> collectorMotor.setPower(0))

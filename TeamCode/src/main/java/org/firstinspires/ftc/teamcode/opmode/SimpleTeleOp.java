@@ -16,11 +16,6 @@ public class SimpleTeleOp extends RobotTeleOp<Chip> {
     Command robotFrameControl;
 
     @Override
-    protected MatchStateConfig<Chip> matchStateConfig() {
-        return Chip.MATCH;
-    }
-
-    @Override
     protected Alliance alliance() {
         return Alliance.RED;
     }
