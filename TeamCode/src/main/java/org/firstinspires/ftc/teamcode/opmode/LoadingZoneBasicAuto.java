@@ -28,7 +28,7 @@ public abstract class LoadingZoneBasicAuto extends RobotAuto<Chip> {
         Command park = robot.drive.fromRed().lineTo(new Pose(48, 58, 180));
 
         return race(
-                //forever(robot.turret.autoAim()),
+                repeat(robot.turret.autoAim()),
                 sequence(
                         robot.resetTurretCommand,
                         park

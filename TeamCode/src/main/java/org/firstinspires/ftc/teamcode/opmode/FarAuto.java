@@ -31,7 +31,7 @@ public abstract class FarAuto extends RobotAuto<Chip> {
         Command park = robot.drive.fromRed().lineTo(new Pose(24, 61, 0));
 
         return race(
-                //forever(robot.turret.autoAim()),
+                repeat(robot.turret.autoAim()),
                 sequence(
                     robot.resetTurretCommand,
                     approachFiring,

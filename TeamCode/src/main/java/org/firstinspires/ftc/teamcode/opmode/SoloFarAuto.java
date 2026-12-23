@@ -29,7 +29,7 @@ public class SoloFarAuto extends RobotAuto<Chip> {
         Command step1 = robot.drive.fromBlue().lineTo(new Pose(56, -12, 180));
 
 //        Command flowerCollect = race(
-//                forever(robot.manualIntake),
+//                repeat(robot.manualIntake),
 //                sequence(
 //                    run(() -> robot.flowerRamp.setPosition(1)),
 //                    waitSeconds(3),
@@ -55,14 +55,14 @@ public class SoloFarAuto extends RobotAuto<Chip> {
 
 
         return race(
-                //forever(robot.turret.autoAim()),
+                repeat(robot.turret.autoAim()),
                 sequence(
                         robot.resetTurretCommand,
                         step1,
                         robot.fireCommand,
                         approachGarden,
                         race(
-                                forever(robot.manualIntake),
+                                repeat(robot.manualIntake),
                                 sequence(
                                         garden1,
                                         garden2
