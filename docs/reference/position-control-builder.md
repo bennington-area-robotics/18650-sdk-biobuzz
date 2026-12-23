@@ -31,6 +31,8 @@ Sets the algorithm that converts the setpoint and measured position to power. Us
 
 Sets the maximum absolute error for arrival in mechanism units. [isBusy](position-control.md#isbusy) also waits for the motion profile to finish. Tolerance does not change the PID deadband or turn off holding power.
 
+The position reading moves in steps of [getResolution](position-control.md#getresolution), so a target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. The check is skipped when the step is unknown.
+
 Throws `IllegalArgumentException` for a negative value or `NaN`.
 
 ## Units and limits
@@ -91,7 +93,7 @@ Adds a second sensor. The first reading sets the position. Subsequent movement i
 
 - For a wrapping analog encoder, specify mechanism units per encoder degree. Use [startNear](#startnear) to select the initial revolution.
 - For a non-wrapping source such as a potentiometer, specify mechanism units per supplied unit.
-- A finite time constant enables ongoing correction. Shorter times correct discrepancies faster and admit more sensor noise.
+- A finite time constant enables ongoing correction. Shorter times correct discrepancies faster and admit more sensor noise. Corrections can be smaller than an encoder tick, so [getResolution](position-control.md#getresolution) returns `NaN` and the half-step tolerance check is skipped.
 
 Throws `IllegalArgumentException` for a zero or nonfinite scale, or if the time constant is not positive. Positive infinity selects initial alignment only. [resetPosition](position-control.md#resetposition) is unavailable with this setting. See [Absolute sensors](../concepts/absolute-sensors.md).
 
@@ -117,11 +119,12 @@ Use the voltage at which the gains were tuned. Throws `IllegalArgumentException`
 
 `PositionControl build()`
 
-Claims the devices, switches motors to `RUN_WITHOUT_ENCODER` and registers the control for automatic updates with the owning `Hardware`. Returns an enabled control without a target.
+Claims the devices, switches motors to `RUN_WITHOUT_ENCODER` and registers the control for automatic updates with the owning `Hardware`. Returns an enabled control without a target. A tolerance below half of [getResolution](position-control.md#getresolution) causes `IllegalArgumentException`, and the message gives the smallest tolerance that works.
 
 Throws `IllegalStateException` if any of these conditions apply.
 
 - The controller or tolerance is missing.
+- The controller is a [continuous](pid-builder.md#continuous) PID. Set the travel to `continuous` or `wrapped` instead.
 - A device already has a control.
 - `kV` or `kA` is set without a profile.
 - `startNear` is set without an absolute sensor.

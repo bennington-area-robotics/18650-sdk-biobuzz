@@ -17,8 +17,8 @@ public class Score extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        claw = hardware.servo("claw");
-        lift = hardware.motor("lift").hubPositionControl()
+        claw = hardware.controlHub().servo(2);
+        lift = hardware.expansionHub().motor(0).hubPositionControl()
                 .unitsPerTick(GoBilda.yellowJacket(312)
                         .spool(1.5, DistanceUnit.INCH).inchesPerTick())
                 .tolerance(0.25)
@@ -33,7 +33,7 @@ public class Score extends TeleOpCore {
             schedule(
                 sequence(
                     lift.moveTo(28),
-                    instant(() -> claw.setPosition(0.2)),
+                    run(() -> claw.setPosition(0.2)),
                     waitSeconds(0.3),
                     lift.moveTo(0)
                 ).ifBusy(IfBusy.SKIP)

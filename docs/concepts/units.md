@@ -49,3 +49,29 @@ Vendor helpers use exact stage ratios. A 312 RPM Yellow Jacket labeled 19.2:1 ha
 | Known advance, such as a leadscrew | `distancePerRevolution(distance, unit)` |
 
 Finish each [linear conversion](../reference/gearing-linear.md) with `inchesPerTick()` or `distancePerTick(unit)`. Check the scale by comparing measured travel with encoder movement divided by `ticksPerInch()`.
+
+## Resolution
+
+A motor encoder reports movement in whole steps. Each control reports the size of a step in your units with `getResolution()`.
+
+```java
+display.put("Flywheel step", flywheel.getResolution(), "RPM");
+display.put("Arm step", arm.getResolution(), "°");
+```
+
+- A motor's position changes one encoder tick at a time, so its step is the absolute value of `unitsPerTick`.
+- A motor's speed reading changes by 20 ticks per second at a time, so its step is 20 times the absolute value of `unitsPerTick`.
+- An [averaged motor group](../reference/motor-group.md#averaged) divides the step by the number of motors.
+
+| Encoder, measured at its own shaft | Position step | Speed step |
+| --- | --- | --- |
+| Bare 28-tick motor, such as a 6000 RPM Yellow Jacket | 12.86° | 42.86 RPM |
+| 312 RPM Yellow Jacket | 0.67° | 2.23 RPM |
+| REV Core Hex | 1.25° | 4.17 RPM |
+| REV Through Bore | 0.04° | 0.15 RPM |
+
+A target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. At exactly half a step, either reading counts as reached for a target halfway between them. A tolerance of one step covers both neighboring readings wherever the target falls between them.
+
+For a smaller step, count more ticks per turn of the mechanism: put a reduction after the encoder, or measure with a higher-count encoder such as a Through Bore.
+
+`getResolution()` returns `NaN` for a reading you supply yourself, including a CR servo's sensor, and for [ongoing absolute correction](absolute-sensors.md#correct-drift). In those cases HWW skips the half-step check. Using an absolute sensor only to set the starting position keeps the encoder step.

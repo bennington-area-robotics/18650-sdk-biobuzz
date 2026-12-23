@@ -87,6 +87,14 @@ If the position is infinite or `NaN`, the control disables output and throws `Il
 
 Returns the position in mechanism units. A relative control scales the input by [unitsPerTick](position-control-builder.md#unitspertick) and adds the calibration offset. A control with an [absolute sensor](position-control-builder.md#absolute) returns the combined estimate.
 
+### getResolution
+
+`double getResolution()`
+
+Returns the smallest change in position the control can measure, in mechanism units. For a motor's encoder this is the absolute value of `unitsPerTick`. An [averaged group](motor-group.md#averaged) divides the step by the number of motors. Initial alignment with an absolute sensor preserves that step.
+
+The builder rejects a [tolerance](position-control-builder.md#tolerance) below half a step. For a supplied position source, a CR servo's sensor or [ongoing absolute correction](../concepts/absolute-sensors.md#correct-drift), `getResolution()` returns `NaN` and the builder skips this check.
+
 ### resetPosition
 
 `void resetPosition(double position)`

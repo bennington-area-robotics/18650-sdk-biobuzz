@@ -60,7 +60,6 @@ DECLARATION = rgb("#56a8f5")                # the name of a method where it is d
 FIELD, UNUSED = rgb("#c77dbb"), rgb("#6f737a")
 LINE_NUMBER = rgb("#4b5059")
 RULER = mix(BACKGROUND, LINE_NUMBER, 0.45)  # the numbers of lines that are gone
-SELECTION = rgb("#214283")
 # The tint is its diff viewer's color for such a line, and the sign has the color of its mark in the gutter.
 ADDED_TINT, ADDED = rgb("#294436"), rgb("#549159")
 REMOVED_TINT, REMOVED = rgb("#484a4a"), rgb("#868a91")  # IntelliJ shows deleted lines in gray, not red
@@ -71,7 +70,7 @@ KEYWORDS = set("abstract boolean break byte case catch char class continue defau
 # Fields that an opmode or a robot class gets from HWW or the SDK, which no file here declares.
 INHERITED_FIELDS = {"gamepad1", "gamepad2", "hardware", "hardwareMap", "telemetry", "display", "robot"}
 # The factories of dev.cjomaa.hww.commands.Commands, which the examples import statically.
-STATIC_IMPORTS = set("instant run waitSeconds waitUntil sequence parallel race deadline repeat forever either select defer".split())
+STATIC_IMPORTS = set("run waitSeconds waitUntil sequence parallel race deadline repeat either select defer".split())
 
 TOKEN = re.compile(r'(?P<comment>//.*)|(?P<string>"[^"]*")|(?P<annotation>@\w+)|(?P<number>\b\d[\d.]*\b)|(?P<word>\w+)|(?P<other>\s+|.)')
 FIELD_LINE = re.compile(r"^ {4}(?:private|protected|public)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\].]+\s+(\w+)\s*(?:=.*)?;")

@@ -120,6 +120,11 @@ public final class HubPositionControl implements Updatable {
         return motor.getPosition() * unitsPerTick + offset;
     }
 
+    /** @return the smallest change in position this control can measure, in mechanism units: one encoder tick. */
+    public double getResolution() {
+        return ControlResolution.of(ControlResolution.MOTOR_POSITION_STEP, unitsPerTick);
+    }
+
     /** @return the target minus the position, or NaN without a target. */
     public double getError() {
         return hasTarget ? target - getPosition() : Double.NaN;
@@ -127,7 +132,7 @@ public final class HubPositionControl implements Updatable {
 
     /** @return true until within tolerance of the target. False when disabled, manual or without a target. */
     public boolean isBusy() {
-        return enabled && hasTarget && Math.abs(target - getPosition()) > tolerance;
+        return enabled && hasTarget && ControlResolution.outsideTolerance(getError(), tolerance, target);
     }
 
     /** Caps both manual and position power, from 0 (exclusive) to 1. */
@@ -254,6 +259,10 @@ public final class HubPositionControl implements Updatable {
         /**
          * Sets the position tolerance in mechanism units for both {@link #isBusy()} and the hub's position
          * loop. Required.
+         * <p>
+         * The position reading moves in steps of one encoder tick ({@link HubPositionControl#getResolution()}),
+         * so a target can sit half a tick from the nearest reading. {@link #build()} throws if the tolerance
+         * is below half a tick.
          */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
@@ -324,15 +333,22 @@ public final class HubPositionControl implements Updatable {
             return this;
         }
 
+        /**
+         * @throws IllegalStateException if the tolerance is missing
+         * @throws IllegalArgumentException if the tolerance is below half of
+         * {@link HubPositionControl#getResolution()}
+         */
         public HubPositionControl build() {
             if (Double.isNaN(tolerance)) {
                 throw new IllegalStateException(
                         "HubPositionControl needs a tolerance, so isBusy() knows when it's there");
             }
+            ControlResolution.checkTolerance("HubPositionControl", "position", tolerance,
+                    ControlResolution.of(ControlResolution.MOTOR_POSITION_STEP, unitsPerTick));
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();
             HubPositionControl control = new HubPositionControl(this);
-            motor.setHubPositionControl(control);
+            motor.setOnHubReset(control::resendTarget);
             if (owner != null) {
                 owner.register(control);
             }

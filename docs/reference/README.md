@@ -6,7 +6,7 @@ Select a type for signatures, return values, units and side effects. Use the [me
 
 | | HWW types |
 | --- | --- |
-| **A** | [Alliance](alliance.md) · [AnalogEncoder](analog-encoder.md) · [AndyMark](andy-mark.md) · [AprilTagReader](april-tag-reader.md) |
+| **A** | [Action](action.md) · [Alliance](alliance.md) · [AnalogEncoder](analog-encoder.md) · [AndyMark](andy-mark.md) · [AprilTagReader](april-tag-reader.md) |
 | **B** | [Barcode](barcode.md) · [BasePIDController](base-pid-controller.md) · [BlueAlliance](blue-alliance.md) |
 | **C** | [Caching](caching.md) · [Caching.Strategy](caching-strategy.md) · [CoefficientBuilderBase](coefficient-builder-base.md) · [ColorTarget](color-target.md) · [Command](command.md) · [CommandBuilder](command-builder.md) · [Commands](commands.md) · [Constants](constants.md) · [CRServoGroup](cr-servo-group.md) |
 | **D** | [DataFilter](data-filter.md) · [Detection](detection.md) · [Device](device.md) · [DeviceNotFoundException](device-not-found-exception.md) · [Direction](direction.md) · [Display](display.md) · [Display.Entry](display-entry.md) · [Display.Log](display-log.md) · [Display.Section](display-section.md) · [DrivePath](drive-path.md) · [DrivePath.Start](drive-path-start.md) |
@@ -16,7 +16,7 @@ Select a type for signatures, return values, units and side effects. Use the [me
 | **I** | [IfBusy](if-busy.md) |
 | **L** | [LimelightResult](limelight-result.md) · [LimelightResult.BotPose](limelight-result-bot-pose.md) · [LimelightTarget](limelight-target.md) · [LowPassFilter](low-pass-filter.md) |
 | **M** | [MatchStateConfig](match-state-config.md) · [MatchStateConfig.Builder](match-state-config-builder.md) · [MatchStatePolicy](match-state-policy.md) · [MatchStatePolicy.Decision](match-state-policy-decision.md) · [MatchStatePolicy.NextOpMode](match-state-policy-next-op-mode.md) · [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md) · [Melonbotics](melonbotics.md) · [MotorGroup](motor-group.md) · [MultiAprilTagReader](multi-april-tag-reader.md) |
-| **N** | [NeuralClassification](neural-classification.md) · [NeuralDetection](neural-detection.md) · [Notifier](notifier.md) |
+| **N** | [NeuralClassification](neural-classification.md) · [NeuralDetection](neural-detection.md) |
 | **O** | [OpModeCore](op-mode-core.md) |
 | **P** | [PedroDrive](pedro-drive.md) · [PedroRobot](pedro-robot.md) · [PersistentStorage](persistent-storage.md) · [PID](pid.md) · [PID.Builder](pid-builder.md) · [PixelPoint](pixel-point.md) · [Pose](pose.md) · [PositionControl](position-control.md) · [PositionControl.Builder](position-control-builder.md) · [PositionControlAlgorithm](position-control-algorithm.md) |
 | **R** | [RedAlliance](red-alliance.md) · [Rev](rev.md) · [RevPotentiometer](rev-potentiometer.md) · [Robot](robot.md) · [RobotAuto](robot-auto.md) · [RobotContext](robot-context.md) · [RobotTeleOp](robot-tele-op.md) · [RollingAverage](rolling-average.md) · [RollingPercentileWindow](rolling-percentile-window.md) |

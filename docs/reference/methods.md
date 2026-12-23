@@ -25,7 +25,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `autoClass` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autoclass) |
 | `autoRunSeconds` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autorunseconds) |
 | `averaged` | [MotorGroup](motor-group.md#averaged) |
-| `await` | [Notifier](notifier.md#await) |
 
 ## B
 
@@ -136,7 +135,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `follow` | [PedroDrive](pedro-drive.md#follow) |
 | `followsMotor` | [SmartEncoder](smart-encoder.md#followsmotor) |
 | `foresightTuner` | [Tuning](tuning.md#foresighttuner) |
-| `forever` | [Commands](commands.md#forever) |
 | `free` | [Travel](travel.md#free) |
 | `fResult` | [BasePIDController](base-pid-controller.md#fresult) |
 | `from` | [Pose](pose.md#from) |
@@ -238,7 +236,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `getRawVoltage` | [SmartAnalogInput](smart-analog-input.md#getrawvoltage) |
 | `getReading` | [SmartCameraColorSensor](smart-camera-color-sensor.md#getreading) |
 | `getRequestedPipeline` | [SmartLimelight3A](smart-limelight3-a.md#getrequestedpipeline) |
-| `getResolution` | [SmartCamera](smart-camera.md#getresolution) |
+| `getResolution` | [HubPositionControl](hub-position-control.md#getresolution) · [HubVelocityControl](hub-velocity-control.md#getresolution) · [PositionControl](position-control.md#getresolution) · [SmartCamera](smart-camera.md#getresolution) · [VelocityControl](velocity-control.md#getresolution) |
 | `getResult` | [SmartLimelight3A](smart-limelight3-a.md#getresult) |
 | `getRgb` | [SmartCameraColorSensor.CameraColorReading](smart-camera-color-sensor-camera-color-reading.md#getrgb) |
 | `getRobotPose` | [Detection](detection.md#getrobotpose) |
@@ -323,9 +321,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `include` | [Device](device.md#include) |
 | `info` | [Display.Log](display-log.md#info) |
 | `init` | [PersistentStorage](persistent-storage.md#init) |
-| `instant` | [Commands](commands.md#instant) |
 | `integralLimit` | [CoefficientBuilderBase](coefficient-builder-base.md#integrallimit) |
-| `interruptWaitingThreads` | [Notifier](notifier.md#interruptwaitingthreads) |
 | `interveningOpModes` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#interveningopmodes) |
 | `invalidateCache` | [Caching](caching.md#invalidatecache) · [HardwareCache](hardware-cache.md#invalidatecache) |
 | `invalidateCaches` | [Hardware](hardware.md#invalidatecaches) |
@@ -338,6 +334,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `isCameraDirection` | [SmartCamera](smart-camera.md#iscameradirection) |
 | `isCluster` | [Detection](detection.md#iscluster) |
 | `isConnected` | [SmartLimelight3A](smart-limelight3-a.md#isconnected) |
+| `isContinuous` | [PID](pid.md#iscontinuous) |
 | `isControlHub` | [Hub](hub.md#iscontrolhub) |
 | `isDone` | [Command](command.md#isdone) · [CommandBuilder](command-builder.md#isdone) · [DrivePath](drive-path.md#isdone) · [TeleOpDrive](tele-op-drive.md#isdone) |
 | `isEnabled` | [HubPositionControl](hub-position-control.md#isenabled) · [HubVelocityControl](hub-velocity-control.md#isenabled) · [PositionControl](position-control.md#isenabled) · [VelocityControl](velocity-control.md#isenabled) |
@@ -347,7 +344,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `isInterruptible` | [Command](command.md#isinterruptible) |
 | `isManual` | [HubPositionControl](hub-position-control.md#ismanual) · [PositionControl](position-control.md#ismanual) |
 | `isNewFrame` | [SmartLimelight3A](smart-limelight3-a.md#isnewframe) |
-| `isNotified` | [Notifier](notifier.md#isnotified) |
 | `isOverCurrent` | [SmartMotor](smart-motor.md#isovercurrent) |
 | `isPressed` | [SmartTouchSensor](smart-touch-sensor.md#ispressed) |
 | `isRumbling` | [SmartGamepad](smart-gamepad.md#isrumbling) |
@@ -406,7 +402,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | Method | Reference pages |
 | --- | --- |
 | `nanoTime` | [BasePIDController](base-pid-controller.md#nanotime) · [LowPassFilter](low-pass-filter.md#nanotime) · [SlewRateLimiter](slew-rate-limiter.md#nanotime) |
-| `notifyWaitingThreads` | [Notifier](notifier.md#notifywaitingthreads) |
 
 ## O
 
@@ -478,7 +473,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `resetEncoder` | [SmartMotor](smart-motor.md#resetencoder) |
 | `resetHeading` | [PedroDrive](pedro-drive.md#resetheading) |
 | `resetHubCount` | [SmartMotor](smart-motor.md#resethubcount) |
-| `resetNotification` | [Notifier](notifier.md#resetnotification) |
 | `resetPosition` | [HubPositionControl](hub-position-control.md#resetposition) · [PositionControl](position-control.md#resetposition) |
 | `restoredFromAuto` | [RobotTeleOp](robot-tele-op.md#restoredfromauto) |
 | `result` | [BasePIDController](base-pid-controller.md#result) |
@@ -559,7 +553,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `squareReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `sResult` | [BasePIDController](base-pid-controller.md#sresult) |
 | `stage` | [Gearing](gearing.md#stage) |
-| `start` | [Command](command.md#start) · [CommandBuilder](command-builder.md#start) · [DrivePath](drive-path.md#start) · [SmartLimelight3A](smart-limelight3-a.md#start) |
+| `start` | [Action](action.md#start) · [Command](command.md#start) · [CommandBuilder](command-builder.md#start) · [DrivePath](drive-path.md#start) · [SmartLimelight3A](smart-limelight3-a.md#start) |
 | `startNear` | [PositionControl.Builder](position-control-builder.md#startnear) |
 | `startPose` | [RobotAuto](robot-auto.md#startpose) · [RobotTeleOp](robot-tele-op.md#startpose) |
 | `startPressed` | [SmartGamepad](smart-gamepad.md#all-buttons) |

@@ -1,8 +1,8 @@
 # Commands for working on HWW. Run `just` to list them. Get just from https://just.systems
 #
 # The robot and check recipes call Gradle, and extra arguments go straight to it: `just build --offline`.
-# The docs recipes, `just gif` and `just ports` run in a Python virtual environment, .venv, which they
-# create the first time. `just preview` needs Node.js, and `just install` needs adb on the PATH.
+# The docs recipes and `just gif` run in a Python virtual environment, .venv, which they create the
+# first time. `just preview` needs Node.js, and `just install` needs adb on the PATH.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
@@ -10,8 +10,12 @@ gradlew := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 system_python := if os_family() == "windows" { "python" } else { "python3" }
 python := if os_family() == "windows" { "./.venv/Scripts/python.exe" } else { "./.venv/bin/python" }
 
-# The bytes of the animation and the ports picture depend on the Pillow version, so it is pinned here.
+# The bytes of the animation depend on the Pillow version, so it is pinned here.
 pillow := "pillow==13.0.0"
+
+# The Android plugin version whose lint `just lint` uses. The lint in the plugin that HWW builds with can't
+# read Kotlin 2.4 libraries such as Sloth and Panels, and prints an error for each of their files.
+lint_version := "9.5.3"
 
 [private]
 default:
@@ -34,6 +38,11 @@ install *args:
     {{ gradlew }} :TeamCode:removeSlothRemote :TeamCode:installDebug {{ args }}
     adb shell am start -n com.qualcomm.ftcrobotcontroller/org.firstinspires.ftc.robotcontroller.internal.PermissionValidatorWrapper -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
 
+# Run HWW's unit tests.
+[group('checks')]
+test *args:
+    {{ gradlew }} :Hww:testDebugUnitTest {{ args }}
+
 # Format Hww's Java with Spotless.
 [group('checks')]
 format *args:
@@ -44,10 +53,10 @@ format *args:
 format-check *args:
     {{ gradlew }} :Hww:spotlessCheck {{ args }}
 
-# Run Android lint on every module.
+# Run Android lint on Hww and TeamCode. FtcRobotController is the SDK's code, so it's left out.
 [group('checks')]
 lint *args:
-    {{ gradlew }} lint {{ args }}
+    {{ gradlew }} :Hww:lintDebug :TeamCode:lintDebug '-Pandroid.experimental.lint.version={{ lint_version }}' {{ args }}
 
 # Turn on the commit hook that formats staged Hww files, for this clone.
 [group('checks')]
@@ -67,15 +76,10 @@ docs: venv
 docs-serve *args: venv
     {{ python }} -m zensical serve {{ args }}
 
-# Redraw the README's anatomy and field figures from docs/examples/MyRobot.java.
+# Redraw the README's anatomy figure from docs/examples/MyRobot.java.
 [group('readme')]
 figures:
     {{ system_python }} scripts/build_readme_figures.py
-
-# Redraw the README's picture of MyRobot's port lookups from docs/examples/MyRobot.java.
-[group('readme')]
-ports *args: venv
-    {{ python }} scripts/build_readme_ports.py {{ args }}
 
 # Redraw the README's animation from the files in docs/examples/score/.
 [group('readme')]
